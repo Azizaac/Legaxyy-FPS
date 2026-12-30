@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#121316">
+  <title>LegaxyyFPS — Dashboard Hardware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..118,500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:          #121316;
+      --bg-raised:   #0d0f13;
+      --bg-sunken:   #07080b;
+      --ink:         #f2f1ee;
+      --ink-strong:  #ffffff;
+      --muted:       rgba(242, 241, 238, 0.74);
+      --faint:       rgba(242, 241, 238, 0.56);
+      --line:        rgba(242, 241, 238, 0.15);
+      --line-strong: rgba(242, 241, 238, 0.36);
+      --accent:      #2d81ff;
+      --accent-ink:  #74aaff;
+      --accent-dim:  rgba(45, 129, 255, 0.14);
+      --ok:          #2fd39c;
+      --ok-dim:      rgba(47, 211, 156, 0.14);
+      --warn:        #ffb347;
+      --danger:      #ff6259;
+      --cool:        #5ab7e8;
+      --warm:        #e8845a;
+      --invert-bg:   #ffffff;
+      --invert-fg:   #0b0b0c;
+      --font-display: 'Archivo', system-ui, sans-serif;
+      --font-sans:    'Inter', system-ui, sans-serif;
+      --font-mono:    'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    ::selection { background: var(--accent); color: #fff; }
+
+    :where(a, button, input, select):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+
+    html.obs-transparent,
+    html.obs-transparent body {
+      background: transparent !important;
+    }
+    html.obs-transparent .app-shell {
+      background: rgba(10, 12, 16, 0.86);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-sunken); }
+    ::-webkit-scrollbar-thumb { background: var(--line-strong); }
+
+    /* ── App Shell ── */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* ── Sticky Top Nav (matches fps.legaxyy.my.id) ── */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 44px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background: rgba(18, 19, 22, 0.95);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-left, .nav-right {
+      display: flex;
+      align-items: stretch;
+      min-width: 0;
+    }
+
+    .brand-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 18px;
+      border-right: 1px solid var(--line);
+      text-decoration: none;
+    }
+
+    .lx-mark {
+      position: relative;
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line-strong);
+      background: linear-gradient(145deg, #1a2636, #090c12);
+      overflow: hidden;
+    }
+    .lx-mark::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(120% 120% at 28% 0%, rgba(45, 129, 255, 0.42), transparent 62%);
+    }
+    .lx-mark svg {
+      position: relative;
+      width: 66%;
+      height: 66%;
+      color: var(--accent-ink);
+    }
+
+    .lx-logo-text {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      color: var(--ink-strong);
+      white-space: nowrap;
+    }
+    .lx-logo-text b { color: var(--accent-ink); font-weight: 700; }
+
+    .nav-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 16px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--faint);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .nav-meta span.sep { color: var(--line-strong); }
+
+    .nav-cell {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 14px;
+      border-left: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: transparent;
+      border-top: 0;
+      border-right: 0;
+      border-bottom: 0;
+      white-space: nowrap;
+    }
+
+    button.nav-cell {
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    button.nav-cell:hover {
+      background: rgba(242, 241, 238, 0.08);
+      color: var(--ink-strong);
+    }
+
+    .nav-cta {
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+      padding: 0 16px;
+    }
+    .nav-cta:hover {
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--invert-fg);
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--danger);
+      flex: none;
+    }
+    .beacon.live .live-dot {
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(47, 211, 156, 0.7);
+    }
+    .beacon.live { color: var(--ok); }
+
+    .src-badge {
+      color: var(--accent-ink);
+    }
+
+    /* ── Main Container ── */
+    .dash-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ── HUD Sub-bar ── */
+    .sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-sunken);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .sub-bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .sub-bar-rig {
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sub-bar-right { color: var(--faint); white-space: nowrap; }
+
+    /* ── 5-Column KPI Strip (signature .lx-kpis) ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .kpi-cell {
+      position: relative;
+      background: var(--bg-raised);
+      padding: 12px 16px 11px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-cell::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .kpi-cell:hover::before { transform: scaleX(1); }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hud-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+    .kpi-pill {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .kpi-pill.live {
+      border-color: rgba(47, 211, 156, 0.4);
+      color: var(--ok);
+    }
+
+    .kpi-val {
+      margin-top: 7px;
+      font-family: var(--font-display);
+      font-size: clamp(24px, 2.4vw, 34px);
+      font-weight: 600;
+      font-stretch: 112%;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--ink-strong);
+      white-space: nowrap;
+    }
+    .kpi-val small {
+      margin-left: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.38em;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--muted);
+    }
+    .kpi-val.temp-warn { color: var(--warn); }
+    .kpi-val.temp-hot  { color: var(--danger); }
+    .kpi-val.accent    { color: var(--accent-ink); }
+    .kpi-val.ok        { color: var(--ok); }
+
+    .kpi-sub {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── Main Asymmetric Grid ── */
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 1px;
+      background: var(--line);
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background: var(--line);
+      min-width: 0;
+    }
+
+    .panel {
+      position: relative;
+      background: var(--bg);
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .panel--grow { flex: 1; }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .panel-icon {
+      width: 28px;
+      height: 28px;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      background: var(--bg-raised);
+      color: var(--accent-ink);
+    }
+    .panel-title h2 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-strong);
+      white-space: nowrap;
+    }
+    .panel-dev {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
+    }
+
+    /* ── Hardware Split (CPU / GPU) ── */
+    .hw-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--line);
+    }
+
+    .metric-bar-wrap {
+      margin-bottom: 10px;
+    }
+    .metric-bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .metric-bar-head span { color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; font-size: 10px; }
+    .metric-bar-head b { color: var(--ink-strong); font-weight: 600; font-size: 13px; }
+
+    .lx-bar {
+      position: relative;
+      height: 5px;
+      background: rgba(242, 241, 238, 0.09);
+      overflow: hidden;
+    }
+    .lx-bar i {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s ease;
+    }
+    .lx-bar--ok i   { background: var(--ok); }
+    .lx-bar--cool i { background: var(--cool); }
+    .lx-bar--warm i { background: var(--warm); }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .kv-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(242, 241, 238, 0.08);
+      font-family: var(--font-mono);
+    }
+    .kv-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .kv-k {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+    .kv-v {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-strong);
+      text-align: right;
+    }
+    .kv-v small {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-left: 3px;
+    }
+
+    /* ── Bottom Left: Memory & RTSS Row ── */
+    .sub-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      gap: 1px;
+      background: var(--line);
+      flex: 1;
+    }
+
+    .mini-stat-big {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+      font-stretch: 110%;
+      letter-spacing: -0.025em;
+      color: var(--ink-strong);
+      line-height: 1.05;
+      margin-bottom: 10px;
+    }
+    .mini-stat-big small {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .fps-lows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      margin-top: 12px;
+    }
+    .fps-low-cell {
+      background: var(--bg-raised);
+      padding: 8px 10px;
+    }
+    .fps-low-cell span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+    .fps-low-cell b {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-strong);
+    }
+
+    /* ── Right Col: Component Power Breakdown (.lx-brow) ── */
+    .brow-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .lx-brow {
+      display: grid;
+      grid-template-columns: 6.2em minmax(0, 1fr) 4.8em;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .lx-brow b {
+      color: var(--ink-strong);
+      font-weight: 600;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .lx-brow--total {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-strong);
+      font-size: 12px;
+    }
+    .lx-brow--total b {
+      color: var(--accent-ink);
+      font-size: 14px;
+    }
+
+    /* ── Right Col: PLN Energy Panel ── */
+    .pln-hero {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pln-cost {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 2.4vw, 34px);
+      font-weight: 600;
+      font-stretch: 112%;
+      letter-spacing: -0.03em;
+      color: var(--ok);
+      line-height: 1.05;
+    }
+    .pln-kwh {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+    .pln-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      margin-top: 10px;
+    }
+    .pln-meta-cell {
+      background: var(--bg-raised);
+      padding: 8px 10px;
+    }
+    .pln-meta-cell span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+    .pln-meta-cell b {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-strong);
+    }
+
+    .inline-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .inline-btn:hover {
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+      border-color: var(--invert-bg);
+    }
+
+    /* ── Modals (architectural dark matching web) ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(6, 7, 10, 0.82);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-card {
+      width: min(520px, 100%);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-raised);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-sunken);
+    }
+    .modal-head h3 {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-strong);
+    }
+    .modal-x {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-x:hover { background: var(--invert-bg); color: var(--invert-fg); border-color: var(--invert-bg); }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .fctl {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-sunken);
+      color: var(--ink-strong);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .fctl:focus { border-color: var(--accent); outline: none; }
+    .fctl option { background: var(--bg-raised); color: var(--ink-strong); }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: var(--bg-sunken);
+    }
+    .setting-row strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-strong);
+    }
+    .setting-row small {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex: none;
+      border: 1px solid var(--line-strong);
+      background: rgba(242, 241, 238, 0.08);
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      background: var(--muted);
+      transition: transform 0.16s ease, background-color 0.16s ease;
+    }
+    .toggle.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+    }
+    .toggle.active::after {
+      transform: translateX(18px);
+      background: var(--accent-ink);
+    }
+
+    .formula-box {
+      padding: 10px 12px;
+      border: 1px dashed var(--line-strong);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-ink);
+      background: var(--bg-sunken);
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-sunken);
+    }
+    .btn {
+      padding: 8px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink);
+    }
+    .btn:hover { background: rgba(242, 241, 238, 0.1); }
+    .btn-primary {
+      background: var(--invert-bg);
+      border-color: var(--invert-bg);
+      color: var(--invert-fg);
+    }
+    .btn-primary:hover { opacity: 0.88; background: var(--invert-bg); }
+
+    /* ── OSD Customization Controls in Settings Modal ── */
+    #settings-modal .modal-card { max-width: 580px; }
+    .osd-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: rgba(242, 241, 238, 0.02);
+    }
+    .osd-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .osd-section-head span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+    }
+    .osd-preview-box {
+      padding: 10px 12px;
+      border: 1px solid var(--line-strong);
+      background: #070a0f;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: #f8fafc;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .osd-preview-box.has-bg {
+      background: linear-gradient(135deg, #1b2432 0%, #2a3647 100%);
+    }
+    .osd-preview-inner {
+      display: inline-block;
+      padding: 2px 4px;
+    }
+    .osd-preview-box.has-bg .osd-preview-inner {
+      background: rgba(11, 17, 32, 0.78);
+      padding: 5px 8px;
+    }
+    .osd-pos-wrap {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .osd-pos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 36px);
+      gap: 4px;
+    }
+    .pos-btn {
+      height: 28px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-sunken);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .pos-btn:hover { border-color: var(--accent); color: var(--ink-strong); }
+    .pos-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    .osd-pos-side {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .osd-pos-modes {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .osd-pos-modes .pos-btn {
+      padding: 0 10px;
+      width: auto;
+    }
+    .osd-xy-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .osd-font-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .osd-font-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .osd-font-val {
+      min-width: 44px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-strong);
+    }
+    .osd-presets {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .osd-presets .pos-btn {
+      padding: 0 8px;
+      height: 24px;
+    }
+    .osd-chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .osd-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      background: var(--bg-sunken);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      user-select: none;
+      text-align: left;
+    }
+    .osd-chip:hover { border-color: var(--line-strong); color: var(--ink-strong); }
+    .osd-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--ink-strong);
+    }
+    .osd-chip i {
+      width: 8px;
+      height: 8px;
+      flex: none;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+    }
+    .osd-chip.active i {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    @media (max-width: 520px) {
+      .osd-chips { grid-template-columns: 1fr; }
+    }
+
+    /* ── Broadcast Stream Big-Font Mode (/stream — built for TikTok 9:16 top slot) ── */
+    html.stream-mode body { overflow: hidden; background: #07080b; }
+    html.stream-mode .app-shell { height: 100vh; max-height: 100vh; overflow: hidden; background: #07080b; }
+    html.stream-mode .top-nav {
+      height: 36px;
+      background: #07080b;
+      border-bottom: 2px solid rgba(242,241,238,0.18);
+    }
+    html.stream-mode .brand-cell { padding: 0 14px; }
+    html.stream-mode .lx-logo-text { font-size: 15px; }
+    html.stream-mode .nav-meta,
+    html.stream-mode #pwr-src-badge,
+    html.stream-mode #btn-gear,
+    html.stream-mode #btn-layout,
+    html.stream-mode .sub-bar,
+    html.stream-mode .dash-wrap { display: none !important; }
+    html.stream-mode .stream-stage { display: grid !important; }
+
+    .stream-stage {
+      display: none;
+      flex: 1;
+      height: calc(100vh - 36px);
+      grid-template-rows: 1.55fr 1fr;
+      gap: 3px;
+      background: rgba(242, 241, 238, 0.2);
+      padding: 3px;
+    }
+    .st-row-top {
+      display: grid;
+      grid-template-columns: 0.9fr 1.15fr 1.15fr 1.2fr;
+      gap: 3px;
+    }
+    .st-row-bot {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1.05fr 1.2fr;
+      gap: 3px;
+    }
+    .st-tile {
+      background: #0d0f14;
+      padding: clamp(10px, 1.8vw, 22px) clamp(12px, 2vw, 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 4px solid var(--accent);
+      min-width: 0;
+      overflow: hidden;
+    }
+    .st-tile--ok { border-top-color: var(--ok); }
+    .st-tile--cool { border-top-color: var(--cool); }
+    .st-tile--warm { border-top-color: var(--warm); }
+    .st-lbl {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: clamp(13px, 1.5vw, 20px);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(242, 241, 238, 0.85);
+    }
+    .st-tag {
+      font-size: 0.82em;
+      padding: 2px 8px;
+      border: 1.5px solid rgba(242, 241, 238, 0.35);
+      color: var(--accent-ink);
+    }
+    .st-hero {
+      font-family: var(--font-display);
+      font-size: clamp(38px, 6.2vw, 82px);
+      font-weight: 700;
+      font-stretch: 112%;
+      letter-spacing: -0.03em;
+      line-height: 0.96;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .st-hero small {
+      font-family: var(--font-mono);
+      font-size: 0.4em;
+      font-weight: 600;
+      color: rgba(242, 241, 238, 0.78);
+      margin-left: 3px;
+    }
+    .st-hero.ok { color: var(--ok); }
+    .st-hero.accent { color: var(--accent-ink); }
+    .st-hero.temp-warn { color: var(--warn); }
+    .st-hero.temp-hot { color: var(--danger); }
+    .st-sub {
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 1.75vw, 24px);
+      font-weight: 700;
+      color: #f2f1ee;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .st-sub span { color: var(--accent-ink); }
+    .st-sub b { color: var(--ok); }
+    .st-bar {
+      height: clamp(7px, 1vh, 11px);
+      background: rgba(242, 241, 238, 0.14);
+      margin: 6px 0;
+    }
+    .st-bar i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width 0.3s ease; }
+    .st-mid-val {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3.6vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .st-mid-val small {
+      font-family: var(--font-mono);
+      font-size: 0.48em;
+      font-weight: 600;
+      color: rgba(242, 241, 238, 0.75);
+      margin-left: 3px;
+    }
+
+    /* ── Portrait 9:16 Broadcast Mode (TikTok LIVE / Shorts / Reels) ── */
+    html.portrait-916 body {
+      overflow: hidden;
+    }
+    html.portrait-916 .app-shell {
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
+    }
+    html.portrait-916 .top-nav {
+      height: 42px;
+    }
+    html.portrait-916 .brand-cell { padding: 0 12px; gap: 8px; }
+    html.portrait-916 .lx-logo-text { font-size: 14px; }
+    html.portrait-916 .nav-meta,
+    html.portrait-916 #pwr-src-badge,
+    html.portrait-916 #btn-gear,
+    html.portrait-916 #obs-hint { display: none !important; }
+    html.portrait-916 .nav-cell { padding: 0 10px; font-size: 10px; }
+
+    html.portrait-916 .dash-wrap {
+      max-width: 100%;
+      border-left: 0;
+      border-right: 0;
+      height: calc(100vh - 42px);
+      overflow: hidden;
+    }
+    html.portrait-916 .sub-bar {
+      padding: 6px 12px;
+      font-size: 10px;
+    }
+
+    /* Hide 5-col landscape KPI strip in 9:16; promote big scannable portrait cards */
+    html.portrait-916 .kpi-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    html.portrait-916 .kpi-cell:nth-child(2),
+    html.portrait-916 .kpi-cell:nth-child(3),
+    html.portrait-916 .kpi-cell:nth-child(4) { display: none; }
+    html.portrait-916 .kpi-cell {
+      padding: 10px 14px;
+    }
+    html.portrait-916 .kpi-val {
+      margin-top: 4px;
+      font-size: clamp(30px, 7.5vw, 44px);
+    }
+    html.portrait-916 .kpi-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    html.portrait-916 .main-grid {
+      grid-template-columns: 1fr;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    html.portrait-916 .col-stack {
+      min-height: 0;
+    }
+    html.portrait-916 .hw-split {
+      grid-template-columns: 1fr 1fr;
+    }
+    html.portrait-916 .sub-grid-3 {
+      grid-template-columns: 1fr 1fr;
+    }
+    html.portrait-916 .sub-grid-3 > .panel:nth-child(3) {
+      display: none; /* FPS & 1% low already huge in top-left hero cell */
+    }
+    html.portrait-916 .panel {
+      padding: 10px 13px;
+    }
+    html.portrait-916 .panel-head {
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    html.portrait-916 .panel-icon { width: 22px; height: 22px; }
+    html.portrait-916 .panel-title h2 { font-size: 14px; }
+    html.portrait-916 .panel-dev { font-size: 11px; }
+    html.portrait-916 .metric-bar-wrap { margin-bottom: 8px; }
+    html.portrait-916 .metric-bar-head b { font-size: 15px; }
+    html.portrait-916 .lx-bar { height: 6px; }
+    html.portrait-916 .kv-row { padding: 5px 0; }
+    html.portrait-916 .kv-k { font-size: 10px; }
+    html.portrait-916 .kv-v { font-size: 15px; }
+    html.portrait-916 .mini-stat-big { font-size: 24px; margin-bottom: 6px; }
+
+    /* Compact 2-column component breakdown + crisp PLN footer for 9:16 */
+    html.portrait-916 .brow-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+    }
+    html.portrait-916 .lx-brow {
+      grid-template-columns: 4.8em minmax(0, 1fr) 4.2em;
+      gap: 6px;
+      font-size: 11px;
+    }
+    html.portrait-916 .lx-brow--total {
+      margin-top: 7px;
+      padding-top: 7px;
+      font-size: 12px;
+    }
+    html.portrait-916 .pln-cost { font-size: 26px; }
+    html.portrait-916 .pln-kwh { font-size: 11px; margin-top: 2px; }
+    html.portrait-916 .pln-meta-grid {
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 8px;
+    }
+    html.portrait-916 .pln-meta-cell { padding: 6px 8px; }
+    html.portrait-916 .pln-meta-cell span { font-size: 8px; }
+    html.portrait-916 .pln-meta-cell b { font-size: 12px; margin-top: 2px; }
+
+    /* ── Responsive Breakpoints ── */
+    @media (max-width: 1060px) {
+      html:not(.portrait-916) .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      html:not(.portrait-916) .main-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      html:not(.portrait-916) .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      html:not(.portrait-916) .hw-split,
+      html:not(.portrait-916) .sub-grid-3 { grid-template-columns: 1fr; }
+      html:not(.portrait-916) .nav-meta { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Header -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <div class="brand-cell">
+        <span class="lx-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M7 6v20h11" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/>
+            <path d="M18 6h8M18 14h6" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/>
+          </svg>
+        </span>
+        <span class="lx-logo-text">Legaxyy <b>FPS</b></span>
+      </div>
+      <div class="nav-meta">
+        <span>DASHBOARD LOKAL</span>
+        <span class="sep">/</span>
+        <span>127.0.0.1</span>
+        <span class="sep">/</span>
+        <span>v1.3.3 RUST</span>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="nav-cell src-badge" id="pwr-src-badge" title="Sumber pembacaan daya">SENSOR</div>
+      <div class="nav-cell beacon" id="conn">
+        <span class="live-dot"></span>
+        <span id="conn-lbl">CONNECTING</span>
+      </div>
+      <button type="button" class="nav-cell" id="btn-stream" title="Mode Stream Big-Font (jelas di TikTok HP)">STREAM</button>
+      <button type="button" class="nav-cell" id="btn-layout" title="Ganti layout 16:9 / 9:16">9:16</button>
+      <button type="button" class="nav-cell" id="btn-gear">TARIF PLN</button>
+      <button type="button" class="nav-cell nav-cta" id="btn-top-settings">PENGATURAN</button>
+    </div>
+  </header>
+
+  <!-- Broadcast Stream Big-Font Stage (for TikTok 9:16 top overlay slot) -->
+  <section class="stream-stage" aria-label="Overlay Stream Big-Font">
+    <div class="st-row-top">
+      <div class="st-tile">
+        <div class="st-lbl"><span>FPS</span><span class="st-tag" id="st-rtss">RTSS</span></div>
+        <div class="st-hero accent" id="st-fps">—</div>
+        <div class="st-sub" id="st-fps-sub">1% — · —ms</div>
+      </div>
+      <div class="st-tile st-tile--warm">
+        <div class="st-lbl"><span id="st-cpu-name">CPU</span><span class="st-tag" id="st-cpu-load">—%</span></div>
+        <div class="st-hero" id="st-cpu-temp">—<small>°C</small></div>
+        <div class="st-bar"><i id="st-bar-cpu" style="background:var(--warm)"></i></div>
+        <div class="st-sub" id="st-cpu-sub">— GHz · — W</div>
+      </div>
+      <div class="st-tile">
+        <div class="st-lbl"><span id="st-gpu-name">GPU</span><span class="st-tag" id="st-gpu-load">—%</span></div>
+        <div class="st-hero" id="st-gpu-temp">—<small>°C</small></div>
+        <div class="st-bar"><i id="st-bar-gpu"></i></div>
+        <div class="st-sub" id="st-gpu-sub">HS —°C · — W</div>
+      </div>
+      <div class="st-tile st-tile--ok">
+        <div class="st-lbl"><span>DAYA</span><span class="st-tag" style="color:var(--ok)">PLN</span></div>
+        <div class="st-hero ok" id="st-total-w">—<small>W</small></div>
+        <div class="st-sub" id="st-pln-sub"><b>Rp —</b> · — kWh</div>
+      </div>
+    </div>
+    <div class="st-row-bot">
+      <div class="st-tile st-tile--ok">
+        <div class="st-lbl"><span>RAM</span><span class="st-tag" id="st-ram-pct">—%</span></div>
+        <div class="st-mid-val" id="st-ram-val">—<small>/ — GB</small></div>
+        <div class="st-bar"><i id="st-bar-ram" style="background:var(--ok)"></i></div>
+      </div>
+      <div class="st-tile st-tile--cool">
+        <div class="st-lbl"><span>VRAM</span><span class="st-tag" id="st-vram-temp">—°C</span></div>
+        <div class="st-mid-val" id="st-vram-val">—<small>/ — GB</small></div>
+        <div class="st-bar"><i id="st-bar-vram" style="background:var(--cool)"></i></div>
+      </div>
+      <div class="st-tile">
+        <div class="st-lbl"><span>GPU CLK / FAN</span></div>
+        <div class="st-mid-val" id="st-gpu-clk">—<small>MHz</small></div>
+        <div class="st-sub" id="st-gpu-fan">FAN — RPM</div>
+      </div>
+      <div class="st-tile st-tile--ok">
+        <div class="st-lbl"><span>HARI INI</span><span class="st-tag" id="st-tier-tag">900 VA</span></div>
+        <div class="st-mid-val" style="color:var(--ok)" id="st-today-rp">Rp —</div>
+        <div class="st-sub" id="st-bd-mini">CPU —W · GPU —W</div>
+      </div>
+    </div>
+  </section>
+
+  <main class="dash-wrap">
+    <!-- Rig Summary Strip -->
+    <div class="sub-bar">
+      <div class="sub-bar-left">
+        <span>RIG</span>
+        <span class="sub-bar-rig" id="rig-summary">Mendeteksi perangkat keras…</span>
+      </div>
+      <span class="sub-bar-right" id="obs-hint">OBS: ?obs=1 untuk transparan</span>
+    </div>
+
+    <!-- 5-KPI Strip (matches fps.legaxyy.my.id showcase) -->
+    <section class="kpi-grid" aria-label="Ringkasan telemetri utama">
+      <article class="kpi-cell">
+        <div class="kpi-head">
+          <span class="hud-label">FPS</span>
+          <span class="kpi-pill" id="rtss-pill">RTSS</span>
+        </div>
+        <div class="kpi-val accent" id="kpi-fps">—</div>
+        <div class="kpi-sub" id="kpi-fps-sub">1% low — · — ms</div>
+      </article>
+
+      <article class="kpi-cell">
+        <div class="kpi-head">
+          <span class="hud-label">CPU</span>
+          <span class="kpi-pill" id="kpi-cpu-pwr">— W</span>
+        </div>
+        <div class="kpi-val" id="kpi-cpu-temp">—<small>°C</small></div>
+        <div class="kpi-sub" id="kpi-cpu-sub">—% · — GHz</div>
+      </article>
+
+      <article class="kpi-cell">
+        <div class="kpi-head">
+          <span class="hud-label">GPU</span>
+          <span class="kpi-pill" id="kpi-gpu-hs">HS —°C</span>
+        </div>
+        <div class="kpi-val" id="kpi-gpu-temp">—<small>°C</small></div>
+        <div class="kpi-sub" id="kpi-gpu-sub">—% · — MHz</div>
+      </article>
+
+      <article class="kpi-cell">
+        <div class="kpi-head">
+          <span class="hud-label">GPU POWER</span>
+          <span class="kpi-pill" id="kpi-vram-pill">VRAM —%</span>
+        </div>
+        <div class="kpi-val" id="kpi-gpu-pwr">—<small>W</small></div>
+        <div class="kpi-sub" id="kpi-vram-sub">— / — GB</div>
+      </article>
+
+      <article class="kpi-cell">
+        <div class="kpi-head">
+          <span class="hud-label">TOTAL DAYA</span>
+          <span class="kpi-pill live" id="kpi-pwr-tag">LIVE</span>
+        </div>
+        <div class="kpi-val ok" id="kpi-total-w">—<small>W</small></div>
+        <div class="kpi-sub" id="kpi-pln-sub">Rp — /bln</div>
+      </article>
+    </section>
+
+    <!-- Main 2-Column Asymmetric Body -->
+    <div class="main-grid">
+      <!-- Left: CPU, GPU, RAM, VRAM, RTSS -->
+      <div class="col-stack">
+        <div class="hw-split">
+          <!-- CPU Panel -->
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="panel-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="12" height="12"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+                </span>
+                <h2>CPU</h2>
+              </div>
+              <span class="panel-dev" id="cpu-name">—</span>
+            </div>
+
+            <div class="metric-bar-wrap">
+              <div class="metric-bar-head">
+                <span>Utilization</span>
+                <b id="cpu-load">—%</b>
+              </div>
+              <div class="lx-bar"><i id="bar-cpu"></i></div>
+            </div>
+
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-k">Temperature</span><span class="kv-v" id="cpu-temp-row">—<small>°C</small></span></div>
+              <div class="kv-row"><span class="kv-k">Core Clock</span><span class="kv-v" id="cpu-clock">—<small>MHz</small></span></div>
+              <div class="kv-row"><span class="kv-k">Package Power</span><span class="kv-v" id="cpu-power">—<small>W</small></span></div>
+            </div>
+          </section>
+
+          <!-- GPU Panel -->
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="panel-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="6" width="20" height="12"/><circle cx="9" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/></svg>
+                </span>
+                <h2>GPU</h2>
+              </div>
+              <span class="panel-dev" id="gpu-name">—</span>
+            </div>
+
+            <div class="metric-bar-wrap">
+              <div class="metric-bar-head">
+                <span>Utilization</span>
+                <b id="gpu-load">—%</b>
+              </div>
+              <div class="lx-bar"><i id="bar-gpu"></i></div>
+            </div>
+
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-k">Core / Hotspot</span><span class="kv-v" id="gpu-temps">—<small>°C</small></span></div>
+              <div class="kv-row"><span class="kv-k">Core / Mem Clock</span><span class="kv-v" id="gpu-clocks">—<small>MHz</small></span></div>
+              <div class="kv-row"><span class="kv-k">Board Power / Fan</span><span class="kv-v" id="gpu-pwr-fan">—</span></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Bottom Left Strip: RAM + VRAM + RTSS Frame Pacing -->
+        <div class="sub-grid-3">
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title"><h2>RAM</h2></div>
+              <span class="hud-label" id="ram-pct-lbl">—%</span>
+            </div>
+            <div class="mini-stat-big" id="ram-used-big">—<small>GB</small></div>
+            <div class="lx-bar lx-bar--ok"><i id="bar-ram"></i></div>
+            <div class="kv-list" style="margin-top:12px">
+              <div class="kv-row"><span class="kv-k">Terpasang</span><span class="kv-v" id="ram-total">—<small>GB</small></span></div>
+              <div class="kv-row" id="ram-clock-row" style="display:none"><span class="kv-k">Clock</span><span class="kv-v" id="ram-clock">—<small>MHz</small></span></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title"><h2>VRAM</h2></div>
+              <span class="hud-label" id="vram-pct-lbl">—%</span>
+            </div>
+            <div class="mini-stat-big" id="vram-used-big">—<small>GB</small></div>
+            <div class="lx-bar lx-bar--cool"><i id="bar-vram"></i></div>
+            <div class="kv-list" style="margin-top:12px">
+              <div class="kv-row"><span class="kv-k">VRAM Temp</span><span class="kv-v" id="vram-temp">—<small>°C</small></span></div>
+              <div class="kv-row"><span class="kv-k">Total</span><span class="kv-v" id="vram-total">—<small>GB</small></span></div>
+              <div class="kv-row"><span class="kv-k">Mem Clock</span><span class="kv-v" id="vram-clock">—<small>MHz</small></span></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div class="panel-title"><h2>Frame Pacing</h2></div>
+              <span class="hud-label" id="fps-ft-lbl">— ms</span>
+            </div>
+            <div class="mini-stat-big" id="fps-big">—<small>FPS</small></div>
+            <div class="fps-lows">
+              <div class="fps-low-cell"><span>1% Low</span><b id="fps-1p">—</b></div>
+              <div class="fps-low-cell"><span>0.1% Low</span><b id="fps-01p">—</b></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Right: Component Power Breakdown + PLN Tracker -->
+      <div class="col-stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span class="panel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+              </span>
+              <h2>Daya per Komponen</h2>
+            </div>
+            <span class="panel-dev" id="pwr-mode-lbl">Menghitung…</span>
+          </div>
+
+          <div class="brow-list" id="pwr-breakdown">
+            <div class="lx-brow"><span>CPU</span><span class="lx-bar lx-bar--warm"><i id="b-cpu"></i></span><b id="bd-cpu">— W</b></div>
+            <div class="lx-brow"><span>GPU</span><span class="lx-bar"><i id="b-gpu"></i></span><b id="bd-gpu">— W</b></div>
+            <div class="lx-brow"><span>RAM</span><span class="lx-bar lx-bar--cool"><i id="b-ram"></i></span><b id="bd-ram">— W</b></div>
+            <div class="lx-brow"><span>Storage</span><span class="lx-bar lx-bar--cool"><i id="b-storage"></i></span><b id="bd-storage">— W</b></div>
+            <div class="lx-brow"><span>Platform</span><span class="lx-bar lx-bar--cool"><i id="b-platform"></i></span><b id="bd-platform">— W</b></div>
+            <div class="lx-brow" id="row-display" style="display:none"><span>Display</span><span class="lx-bar lx-bar--cool"><i id="b-display"></i></span><b id="bd-display">— W</b></div>
+            <div class="lx-brow"><span>Lainnya</span><span class="lx-bar lx-bar--cool"><i id="b-other"></i></span><b id="bd-other">— W</b></div>
+          </div>
+
+          <div class="lx-brow lx-brow--total">
+            <span>Total</span>
+            <span class="hud-label" id="pwr-est-note" style="text-align:right">SENSOR KOMPONEN</span>
+            <b id="bd-total">— W</b>
+          </div>
+        </section>
+
+        <section class="panel panel--grow">
+          <div class="panel-head">
+            <div class="panel-title"><h2>Biaya Listrik PLN</h2></div>
+            <button type="button" class="inline-btn" id="btn-pln-inline">Atur Tarif</button>
+          </div>
+
+          <div class="pln-hero">
+            <div>
+              <div class="pln-cost" id="energy-month-cost">Rp —</div>
+              <div class="pln-kwh" id="energy-month-kwh">— kWh bulan ini</div>
+            </div>
+          </div>
+
+          <div class="pln-meta-grid">
+            <div class="pln-meta-cell">
+              <span>Hari Ini</span>
+              <b id="energy-today-cost">Rp —</b>
+            </div>
+            <div class="pln-meta-cell">
+              <span>Energi Hari Ini</span>
+              <b id="energy-today-kwh">— kWh</b>
+            </div>
+            <div class="pln-meta-cell">
+              <span>Golongan Tarif</span>
+              <b id="pln-tier-lbl">900 VA</b>
+            </div>
+            <div class="pln-meta-cell">
+              <span>Tarif per kWh</span>
+              <b id="pln-rate-lbl">Rp 1.352</b>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- PLN Tariff Modal -->
+<div class="modal-overlay" id="pln-modal" role="dialog" aria-modal="true" aria-labelledby="pln-modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="pln-modal-title">Konfigurasi Tarif Listrik PLN</h3>
+      <button type="button" class="modal-x" id="btn-close-modal" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="pln-select-tier">Golongan Tarif PLN</label>
+        <select class="fctl" id="pln-select-tier">
+          <option value="450_subsidi" data-rate="415" data-label="450 VA (Subsidi)">450 VA Subsidi — Rp 415/kWh</option>
+          <option value="900_subsidi" data-rate="605" data-label="900 VA (Subsidi)">900 VA Subsidi — Rp 605/kWh</option>
+          <option value="900_nonsubsidi" data-rate="1352" data-label="900 VA">900 VA Non-Subsidi (R-1) — Rp 1.352/kWh</option>
+          <option value="1300_2200" data-rate="1444.7" data-label="1.300–2.200 VA">1.300–2.200 VA (R-1) — Rp 1.445/kWh</option>
+          <option value="3500_plus" data-rate="1699.53" data-label="3.500 VA+">3.500–6.600 VA+ (R-2/R-3) — Rp 1.700/kWh</option>
+          <option value="custom" data-rate="1352" data-label="Custom">Custom (isi tarif manual)</option>
+        </select>
+      </div>
+      <div class="field" id="pln-custom-group" style="display:none">
+        <label for="pln-custom-rate">Tarif Custom (Rp / kWh)</label>
+        <input type="number" class="fctl" id="pln-custom-rate" min="1" step="0.1" value="1352">
+      </div>
+      <div class="field">
+        <label for="pln-billing-day">Tanggal Reset Siklus Bulanan (1–28)</label>
+        <input type="number" class="fctl" id="pln-billing-day" min="1" max="28" value="1">
+      </div>
+      <div class="formula-box" id="pln-formula">Tarif: Rp 1.352/kWh · Periode mulai tanggal 1</div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="btn-reset-pln">Reset</button>
+      <button type="button" class="btn btn-primary" id="btn-save-pln">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- App Settings Modal -->
+<div class="modal-overlay" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="set-modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="set-modal-title">Pengaturan Aplikasi &amp; RTSS OSD</h3>
+      <button type="button" class="modal-x" id="btn-close-settings" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="set-mode">Mode Tampilan Saat Startup</label>
+        <select class="fctl" id="set-mode">
+          <option value="Streamer">Streamer — Buka jendela dashboard + RTSS OSD</option>
+          <option value="Gamer">Gamer — Tray &amp; RTSS OSD saja (hemat RAM penuh)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>In-Game OSD (RTSS)</strong>
+          <small>Suntikkan telemetri langsung ke layar game via RivaTuner</small>
+        </div>
+        <button type="button" class="toggle" id="set-rtss-toggle" aria-label="Toggle RTSS OSD"></button>
+      </div>
+
+      <div class="field">
+        <label for="set-rtss-style">Gaya Tampilan OSD RTSS</label>
+        <select class="fctl" id="set-rtss-style">
+          <option value="FullAllInOne">Lengkap / All-In-One (3 Baris: CPU+RAM, GPU+VRAM, FPS+PLN)</option>
+          <option value="VerticalList">Vertikal / Kolom (ala MSI Afterburner)</option>
+          <option value="HorizontalBar">Baris Horizontal Ringkas</option>
+          <option value="StackedBlock">Kotak 2 Baris Bertumpuk</option>
+          <option value="Minimal">Minimalis (FPS, 1% Low, Watt, Rp)</option>
+        </select>
+      </div>
+
+      <div class="osd-section" id="osd-custom-section">
+        <div class="osd-section-head">
+          <span>Kustomisasi OSD In-Game</span>
+          <button type="button" class="inline-btn" id="btn-reset-osd">Reset OSD</button>
+        </div>
+
+        <div class="osd-preview-box" id="osd-preview-box">
+          <div class="osd-preview-inner" id="osd-preview-text">Ryzen 5 7500F 59°C 20% 4.2GHz 29W | RAM 16.0/32GB</div>
+        </div>
+
+        <div class="field">
+          <label>Posisi OSD di Layar</label>
+          <div class="osd-pos-wrap">
+            <div class="osd-pos-grid" id="osd-pos-grid">
+              <button type="button" class="pos-btn" data-pos="top_left" title="Kiri Atas">↖</button>
+              <button type="button" class="pos-btn" data-pos="top_center" title="Tengah Atas">↑</button>
+              <button type="button" class="pos-btn" data-pos="top_right" title="Kanan Atas">↗</button>
+              <button type="button" class="pos-btn" data-pos="mid_left" title="Kiri Tengah">←</button>
+              <button type="button" class="pos-btn" data-pos="center" title="Tengah">•</button>
+              <button type="button" class="pos-btn" data-pos="mid_right" title="Kanan Tengah">→</button>
+              <button type="button" class="pos-btn" data-pos="bottom_left" title="Kiri Bawah">↙</button>
+              <button type="button" class="pos-btn" data-pos="bottom_center" title="Tengah Bawah">↓</button>
+              <button type="button" class="pos-btn" data-pos="bottom_right" title="Kanan Bawah">↘</button>
+            </div>
+            <div class="osd-pos-side">
+              <div class="osd-pos-modes">
+                <button type="button" class="pos-btn" data-pos="default">Default RTSS</button>
+                <button type="button" class="pos-btn" data-pos="custom">Custom X,Y</button>
+              </div>
+              <div class="osd-xy-row" id="osd-xy-row" style="display:none">
+                <div class="field">
+                  <label for="osd-pos-x">X (px)</label>
+                  <input type="number" class="fctl" id="osd-pos-x" min="-4096" max="4096" value="10">
+                </div>
+                <div class="field">
+                  <label for="osd-pos-y">Y (px)</label>
+                  <input type="number" class="fctl" id="osd-pos-y" min="-4096" max="4096" value="10">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="osd-font-size">Ukuran Font OSD</label>
+          <div class="osd-font-row">
+            <input type="range" id="osd-font-size" min="60" max="220" step="5" value="100">
+            <span class="osd-font-val" id="osd-font-lbl">100%</span>
+          </div>
+          <div class="osd-presets">
+            <button type="button" class="pos-btn" data-fsize="75">75%</button>
+            <button type="button" class="pos-btn" data-fsize="100">100%</button>
+            <button type="button" class="pos-btn" data-fsize="125">125%</button>
+            <button type="button" class="pos-btn" data-fsize="150">150%</button>
+            <button type="button" class="pos-btn" data-fsize="175">175%</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Background Gelap OSD</strong>
+            <small>Tambahkan latar semi-transparan agar mudah dibaca di scene terang</small>
+          </div>
+          <button type="button" class="toggle" id="osd-bg-toggle" aria-label="Toggle Background OSD"></button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Tampilkan Nama Model CPU / GPU</strong>
+            <small>Tampilkan Ryzen / RX / RTX (matikan untuk label singkat CPU / GPU)</small>
+          </div>
+          <button type="button" class="toggle" id="osd-hwname-toggle" aria-label="Toggle Nama Hardware"></button>
+        </div>
+
+        <div class="field">
+          <label>Item yang Ditampilkan di OSD</label>
+          <div class="osd-chips" id="osd-chips">
+            <button type="button" class="osd-chip" data-osd-key="showCpu"><i></i>CPU Temp &amp; Load</button>
+            <button type="button" class="osd-chip" data-osd-key="showCpuClock"><i></i>CPU Clock (GHz)</button>
+            <button type="button" class="osd-chip" data-osd-key="showCpuPower"><i></i>Power CPU (W)</button>
+            <button type="button" class="osd-chip" data-osd-key="showGpu"><i></i>GPU Temp &amp; Load</button>
+            <button type="button" class="osd-chip" data-osd-key="showGpuHotspot"><i></i>GPU Hotspot (HS)</button>
+            <button type="button" class="osd-chip" data-osd-key="showGpuClock"><i></i>GPU Clock (MHz)</button>
+            <button type="button" class="osd-chip" data-osd-key="showGpuPower"><i></i>Power GPU (W)</button>
+            <button type="button" class="osd-chip" data-osd-key="showGpuFan"><i></i>GPU Fan (RPM)</button>
+            <button type="button" class="osd-chip" data-osd-key="showVram"><i></i>VRAM &amp; Temp</button>
+            <button type="button" class="osd-chip" data-osd-key="showRam"><i></i>RAM</button>
+            <button type="button" class="osd-chip" data-osd-key="showFps"><i></i>FPS &amp; Frametime</button>
+            <button type="button" class="osd-chip" data-osd-key="showLow1"><i></i>1% Low</button>
+            <button type="button" class="osd-chip" data-osd-key="showLow01"><i></i>0.1% Low</button>
+            <button type="button" class="osd-chip" data-osd-key="showTotalPower"><i></i>Total Daya (SYS W)</button>
+            <button type="button" class="osd-chip" data-osd-key="showPln"><i></i>Biaya Listrik PLN</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="set-device-type">Tipe Perangkat (Kalibrasi Overhead Daya)</label>
+        <select class="fctl" id="set-device-type">
+          <option value="Auto">Auto (Deteksi Baterai Windows)</option>
+          <option value="Desktop">Desktop PC</option>
+          <option value="Laptop">Laptop</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Jalankan Saat Windows Startup</strong>
+          <small>Daftarkan di Windows Task Scheduler saat login</small>
+        </div>
+        <button type="button" class="toggle" id="set-startup-toggle" aria-label="Toggle Startup"></button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary" id="btn-close-settings2">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const st = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
+const num = (v, d = 1) => (v != null && !isNaN(v)) ? Number(v).toFixed(d) : '—';
+const rp = v => Math.round(v || 0).toLocaleString('id-ID');
+
+function shortName(n) {
+  if (!n) return '—';
+  return n.replace(/AMD Radeon(?:\(TM\))?\s*/i, '')
+          .replace(/NVIDIA GeForce\s*/i, '')
+          .replace(/\d+th Gen\s*/i, '')
+          .replace(/Intel\(R\) Core\(TM\)\s*/i, '')
+          .replace(/AMD Ryzen\s*/i, 'Ryzen ')
+          .replace(/\b\d+-Core Processor\b/i, '')
+          .replace(/\bProcessor\b/i, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+}
+
+function setBarWidth(id, pct, warnAt = 85) {
+  const el = $(id);
+  if (!el) return;
+  const p = Math.max(0, Math.min(100, pct || 0));
+  el.style.width = p.toFixed(1) + '%';
+  if (warnAt && p >= warnAt) el.style.background = 'var(--danger)';
+  else el.style.background = '';
+}
+
+function applyTempClass(el, t) {
+  if (!el) return;
+  el.classList.remove('temp-warn', 'temp-hot');
+  if (t >= 85) el.classList.add('temp-hot');
+  else if (t >= 75) el.classList.add('temp-warn');
+}
+
+// OBS transparent mode via ?obs=1 or ?transparent=1
+if (/[?&](transparent|obs)=1/i.test(location.search)) {
+  document.documentElement.classList.add('obs-transparent');
+}
+
+// Portrait 9:16 & Broadcast Stream Big-Font mode
+function setStreamMode(on) {
+  document.documentElement.classList.toggle('stream-mode', !!on);
+  if (on) document.documentElement.classList.remove('portrait-916');
+  st($('btn-stream'), on ? 'NORMAL' : 'STREAM');
+}
+function setPortraitMode(on) {
+  document.documentElement.classList.toggle('portrait-916', !!on);
+  if (on) document.documentElement.classList.remove('stream-mode');
+  st($('btn-layout'), on ? '16:9' : '9:16');
+  st($('btn-stream'), 'STREAM');
+}
+const wantStream = /^\/stream/i.test(location.pathname) || /[?&](stream=1|mode=stream)/i.test(location.search);
+const wantPortrait = !wantStream && (/^\/portrait/i.test(location.pathname)
+  || /[?&](portrait=1|layout=9[:x]16)/i.test(location.search)
+  || (window.innerHeight > window.innerWidth * 1.2));
+if (wantStream) setStreamMode(true);
+else setPortraitMode(wantPortrait);
+
+$('btn-stream').addEventListener('click', () => {
+  setStreamMode(!document.documentElement.classList.contains('stream-mode'));
+});
+$('btn-layout').addEventListener('click', () => {
+  setPortraitMode(!document.documentElement.classList.contains('portrait-916'));
+});
+
+// ─── PLN Config ───────────────────────────────────────────────────────────
+const DFLT = Object.assign(
+  { tier: '900_nonsubsidi', rate: 1352, hours: 8, days: 30, label: '900 VA', billingDay: 1 },
+  JSON.parse('{{{plnJson}}}')
+);
+let pln = { ...DFLT };
+let _hasLocal = false;
+try {
+  const s = localStorage.getItem('legaxyy_pln_cfg');
+  if (s) { pln = { ...DFLT, ...JSON.parse(s) }; _hasLocal = true; }
+} catch {}
+
+function updatePlnLabels() {
+  st($('pln-tier-lbl'), pln.label || 'Custom');
+  st($('pln-rate-lbl'), 'Rp ' + rp(pln.rate));
+}
+updatePlnLabels();
+
+function syncPlnToBackend() {
+  fetch('/api/pln', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      rate: pln.rate, hours: pln.hours, days: pln.days,
+      tier: pln.tier, label: pln.label
+    })
+  }).catch(() => {});
+}
+
+(async function initPlnSync() {
+  try {
+    const r = await fetch('/api/pln', { cache: 'no-store' });
+    if (r.ok) {
+      const srv = await r.json();
+      if (srv && srv.rate > 0) {
+        if (_hasLocal && (srv.rate !== pln.rate || srv.tier !== pln.tier)) {
+          syncPlnToBackend();
+        } else {
+          pln = { ...pln, rate: srv.rate, hours: srv.hours, days: srv.days, tier: srv.tier || pln.tier, label: srv.label || pln.label };
+          try { localStorage.setItem('legaxyy_pln_cfg', JSON.stringify(pln)); } catch {}
+        }
+        updatePlnLabels();
+        return;
+      }
+    }
+  } catch {}
+  syncPlnToBackend();
+})();
+
+// ─── Live Telemetry Render ────────────────────────────────────────────────
+let lastTelemetry = null;
+function applyData(d) {
+  lastTelemetry = d;
+  const cpuShort = shortName(d.device?.cpuName);
+  const gpuShort = shortName(d.device?.gpuName);
+  st($('cpu-name'), cpuShort);
+  st($('gpu-name'), gpuShort);
+  st($('rig-summary'), `${cpuShort}  ·  ${gpuShort}  ·  ${d.device?.ramLabel || '—'}`);
+
+  // FPS
+  const fc = d.fps?.current, ft = d.fps?.frametimeMs, f1 = d.fps?.low1pct, f0 = d.fps?.low01pct;
+  st($('kpi-fps'), fc != null ? Math.round(fc).toString() : '—');
+  st($('kpi-fps-sub'), `1% low ${f1 != null ? Math.round(f1) : '—'} · ${ft != null ? num(ft, 1) : '—'} ms`);
+  $('fps-big').innerHTML = `${fc != null ? Math.round(fc) : '—'}<small>FPS</small>`;
+  st($('fps-ft-lbl'), ft != null ? `${num(ft, 2)} ms` : '— ms');
+  st($('fps-1p'), f1 != null ? Math.round(f1).toString() : '—');
+  st($('fps-01p'), f0 != null ? Math.round(f0).toString() : '—');
+  $('rtss-pill').classList.toggle('live', fc != null);
+  st($('rtss-pill'), fc != null ? 'RTSS LIVE' : 'RTSS IDLE');
+
+  // CPU
+  const ct = d.cpu?.temp, cl = d.cpu?.load, cclk = d.cpu?.clock, cpwr = d.cpu?.power;
+  $('kpi-cpu-temp').innerHTML = `${ct != null ? num(ct, 1) : '—'}<small>°C</small>`;
+  applyTempClass($('kpi-cpu-temp'), ct);
+  st($('kpi-cpu-pwr'), cpwr != null ? `${num(cpwr, 1)} W` : 'EST');
+  const ghz = cclk != null ? (cclk / 1000).toFixed(2) + ' GHz' : '— GHz';
+  st($('kpi-cpu-sub'), `${cl != null ? num(cl, 1) : '—'}% · ${ghz}`);
+  st($('cpu-load'), cl != null ? `${num(cl, 1)}%` : '—%');
+  setBarWidth('bar-cpu', cl, 95);
+  $('cpu-temp-row').innerHTML = `${ct != null ? num(ct, 1) : '—'}<small>°C</small>`;
+  $('cpu-clock').innerHTML = `${cclk != null ? Math.round(cclk) : '—'}<small>MHz</small>`;
+  $('cpu-power').innerHTML = `${cpwr != null ? num(cpwr, 1) : '—'}<small>W</small>`;
+
+  // GPU
+  const gt = d.gpu?.temp, ghs = d.gpu?.hotSpotTemp, gl = d.gpu?.load;
+  const gclk = d.gpu?.coreClock, gmclk = d.gpu?.memClock, gfan = d.gpu?.fanRpm, gpwr = d.gpu?.power;
+  $('kpi-gpu-temp').innerHTML = `${gt != null ? num(gt, 1) : '—'}<small>°C</small>`;
+  applyTempClass($('kpi-gpu-temp'), gt);
+  st($('kpi-gpu-hs'), ghs != null ? `HS ${num(ghs, 0)}°C` : 'GPU');
+  st($('kpi-gpu-sub'), `${gl != null ? num(gl, 1) : '—'}% · ${gclk != null ? Math.round(gclk) : '—'} MHz`);
+  $('kpi-gpu-pwr').innerHTML = `${gpwr != null ? num(gpwr, 1) : '—'}<small>W</small>`;
+  st($('gpu-load'), gl != null ? `${num(gl, 1)}%` : '—%');
+  setBarWidth('bar-gpu', gl, 98);
+  $('gpu-temps').innerHTML = `${gt != null ? num(gt, 1) : '—'} / ${ghs != null ? num(ghs, 1) : '—'}<small>°C</small>`;
+  $('gpu-clocks').innerHTML = `${gclk != null ? Math.round(gclk) : '—'} / ${gmclk != null ? Math.round(gmclk) : '—'}<small>MHz</small>`;
+  $('gpu-pwr-fan').innerHTML = `${gpwr != null ? num(gpwr, 1) : '—'}<small>W</small> · ${gfan != null ? Math.round(gfan) : '—'}<small>RPM</small>`;
+
+  // RAM
+  const rl = d.mem?.load, ru = d.mem?.usedGb, rt = d.mem?.totalGb;
+  st($('ram-pct-lbl'), rl != null ? `${Math.round(rl)}%` : '—%');
+  $('ram-used-big').innerHTML = `${ru != null ? num(ru, 2) : '—'}<small>GB</small>`;
+  $('ram-total').innerHTML = `${rt != null ? num(rt, 1) : '—'}<small>GB</small>`;
+  setBarWidth('bar-ram', rl, 92);
+  if (d.mem?.clock != null) {
+    $('ram-clock-row').style.display = 'flex';
+    $('ram-clock').innerHTML = `${Math.round(d.mem.clock)}<small>MHz</small>`;
+  }
+
+  // VRAM
+  const vu = d.gpu?.vramUsedGb, vt = d.gpu?.vramTotalGb, vp = d.gpu?.vramPct, vmt = d.gpu?.memTemp;
+  st($('kpi-vram-pill'), vp != null ? `VRAM ${Math.round(vp)}%` : 'VRAM');
+  st($('kpi-vram-sub'), `${vu != null ? num(vu, 2) : '—'} / ${vt != null ? num(vt, 1) : '—'} GB`);
+  st($('vram-pct-lbl'), vp != null ? `${Math.round(vp)}%` : '—%');
+  $('vram-used-big').innerHTML = `${vu != null ? num(vu, 2) : '—'}<small>GB</small>`;
+  $('vram-temp').innerHTML = `${vmt != null ? num(vmt, 1) : '—'}<small>°C</small>`;
+  applyTempClass($('vram-temp'), vmt != null ? vmt - 10 : null);
+  $('vram-total').innerHTML = `${vt != null ? num(vt, 1) : '—'}<small>GB</small>`;
+  $('vram-clock').innerHTML = `${gmclk != null ? Math.round(gmclk) : '—'}<small>MHz</small>`;
+  setBarWidth('bar-vram', vp, 94);
+
+  // Power & Breakdown
+  const pw = d.power?.totalW, pest = !!d.power?.isEstimate, src = d.power?.source || '';
+  const mark = pest ? '~' : '';
+  $('kpi-total-w').innerHTML = `${pw != null ? mark + num(pw, 1) : '—'}<small>W</small>`;
+  st($('bd-total'), pw != null ? `${mark}${num(pw, 1)} W` : '— W');
+
+  const srcText = src === 'psu' ? 'PSU SENSOR'
+    : src === 'measured_components' ? 'CPU+GPU SENSOR'
+    : src === 'hybrid' ? 'HYBRID SENSOR' : 'ESTIMASI TDP';
+  st($('pwr-src-badge'), srcText);
+  st($('pwr-mode-lbl'), srcText);
+  st($('pwr-est-note'), pest ? 'ESTIMASI KOMPONEN' : 'SENSOR HARDWARE');
+
+  const bd = d.power?.breakdown;
+  if (bd) {
+    const peak = Math.max(bd.cpuW || 0, bd.gpuW || 0, bd.platformW || 0, 20);
+    const setBd = (barId, valId, w) => {
+      st($(valId), `${num(w, 1)} W`);
+      const el = $(barId);
+      if (el) el.style.width = Math.min(100, Math.max(2, ((w || 0) / peak) * 100)).toFixed(1) + '%';
+    };
+    setBd('b-cpu', 'bd-cpu', bd.cpuW);
+    setBd('b-gpu', 'bd-gpu', bd.gpuW);
+    setBd('b-ram', 'bd-ram', bd.ramW);
+    setBd('b-storage', 'bd-storage', bd.storageW);
+    setBd('b-platform', 'bd-platform', bd.platformW);
+    setBd('b-other', 'bd-other', bd.otherW);
+    if ((bd.displayW || 0) > 0) {
+      $('row-display').style.display = 'grid';
+      setBd('b-display', 'bd-display', bd.displayW);
+    } else {
+      $('row-display').style.display = 'none';
+    }
+  }
+
+  // PLN Energy
+  const mk = d.power?.monthKwh, tk = d.power?.todayKwh;
+  if (mk != null) {
+    const mc = mk * pln.rate;
+    st($('energy-month-cost'), `Rp ${mark}${rp(mc)}`);
+    st($('energy-month-kwh'), `${mark}${num(mk, 2)} kWh bulan ini`);
+    st($('kpi-pln-sub'), `Rp ${mark}${rp(mc)} /bln`);
+  }
+  if (tk != null) {
+    st($('energy-today-cost'), `Rp ${mark}${rp(tk * pln.rate)}`);
+    st($('energy-today-kwh'), `${mark}${num(tk, 3)} kWh`);
+  }
+
+  // Sync Broadcast Stream Big-Font tiles
+  st($('st-cpu-name'), cpuShort !== '—' ? cpuShort : 'CPU');
+  st($('st-gpu-name'), gpuShort !== '—' ? gpuShort : 'GPU');
+  st($('st-fps'), fc != null ? Math.round(fc).toString() : '—');
+  st($('st-rtss'), fc != null ? 'LIVE' : 'IDLE');
+  st($('st-fps-sub'), `1% ${f1 != null ? Math.round(f1) : '—'} · ${ft != null ? num(ft, 1) : '—'}ms`);
+
+  $('st-cpu-temp').innerHTML = `${ct != null ? num(ct, 1) : '—'}<small>°C</small>`;
+  applyTempClass($('st-cpu-temp'), ct);
+  st($('st-cpu-load'), cl != null ? `${Math.round(cl)}%` : '—%');
+  setBarWidth('st-bar-cpu', cl, 95);
+  st($('st-cpu-sub'), `${ghz} · ${cpwr != null ? num(cpwr, 1) : '—'}W`);
+
+  $('st-gpu-temp').innerHTML = `${gt != null ? num(gt, 1) : '—'}<small>°C</small>`;
+  applyTempClass($('st-gpu-temp'), gt);
+  st($('st-gpu-load'), gl != null ? `${Math.round(gl)}%` : '—%');
+  setBarWidth('st-bar-gpu', gl, 98);
+  st($('st-gpu-sub'), `HS ${ghs != null ? Math.round(ghs) : '—'}°C · ${gpwr != null ? num(gpwr, 1) : '—'}W`);
+
+  $('st-total-w').innerHTML = `${pw != null ? mark + num(pw, 1) : '—'}<small>W</small>`;
+  if (mk != null) {
+    $('st-pln-sub').innerHTML = `<b>Rp ${mark}${rp(mk * pln.rate)}</b> · ${mark}${num(mk, 2)} kWh`;
+  }
+
+  st($('st-ram-pct'), rl != null ? `${Math.round(rl)}%` : '—%');
+  $('st-ram-val').innerHTML = `${ru != null ? num(ru, 1) : '—'}<small>/ ${rt != null ? num(rt, 0) : '—'} GB</small>`;
+  setBarWidth('st-bar-ram', rl, 92);
+
+  st($('st-vram-temp'), vmt != null ? `${Math.round(vmt)}°C` : 'VRAM');
+  $('st-vram-val').innerHTML = `${vu != null ? num(vu, 1) : '—'}<small>/ ${vt != null ? num(vt, 0) : '—'} GB</small>`;
+  setBarWidth('st-bar-vram', vp, 94);
+
+  $('st-gpu-clk').innerHTML = `${gclk != null ? Math.round(gclk) : '—'}<small>MHz</small>`;
+  st($('st-gpu-fan'), `FAN ${gfan != null ? Math.round(gfan) : '—'} RPM`);
+
+  st($('st-tier-tag'), pln.label || 'PLN');
+  if (tk != null) st($('st-today-rp'), `Rp ${mark}${rp(tk * pln.rate)}`);
+  if (bd) st($('st-bd-mini'), `CPU ${num(bd.cpuW, 0)}W · GPU ${num(bd.gpuW, 0)}W`);
+}
+
+// ─── WebSocket Loop ───────────────────────────────────────────────────────
+function connect() {
+  const bcon = $('conn'), lbl = $('conn-lbl');
+  const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+  const host = location.hostname || '127.0.0.1';
+  const url = proto + host + ':{{{_wsPort}}}';
+  const ws = new WebSocket(url);
+  ws.onopen  = () => { bcon.classList.add('live'); st(lbl, 'LIVE'); };
+  ws.onclose = () => { bcon.classList.remove('live'); st(lbl, 'RECONNECTING'); setTimeout(connect, 2000); };
+  ws.onerror = () => { bcon.classList.remove('live'); st(lbl, 'OFFLINE'); };
+  ws.onmessage = ({ data }) => {
+    try { applyData(JSON.parse(data)); } catch {}
+  };
+}
+
+// ─── PLN Modal ────────────────────────────────────────────────────────────
+const plnModal = $('pln-modal'), tierSel = $('pln-select-tier'), cgrp = $('pln-custom-group'), cIn = $('pln-custom-rate'), bDayIn = $('pln-billing-day');
+function updateFormula() {
+  st($('pln-formula'), `Tarif: Rp ${rp(pln.rate)}/kWh · Reset tiap tanggal ${pln.billingDay || 1}`);
+}
+function openPlnModal() {
+  tierSel.value = pln.tier || '900_nonsubsidi';
+  cgrp.style.display = tierSel.value === 'custom' ? 'flex' : 'none';
+  if (tierSel.value === 'custom') cIn.value = pln.rate;
+  bDayIn.value = pln.billingDay || 1;
+  updateFormula();
+  plnModal.style.display = 'flex';
+}
+const closePlnModal = () => { plnModal.style.display = 'none'; };
+
+$('btn-gear').addEventListener('click', openPlnModal);
+$('btn-pln-inline').addEventListener('click', openPlnModal);
+$('btn-close-modal').addEventListener('click', closePlnModal);
+plnModal.addEventListener('click', e => { if (e.target === plnModal) closePlnModal(); });
+
+tierSel.addEventListener('change', () => {
+  if (tierSel.value === 'custom') {
+    cgrp.style.display = 'flex';
+    pln.rate = Math.max(1, parseFloat(cIn.value) || 1352);
+    pln.label = 'Custom';
+  } else {
+    cgrp.style.display = 'none';
+    const o = tierSel.selectedOptions[0];
+    pln.rate = parseFloat(o.getAttribute('data-rate'));
+    pln.label = o.getAttribute('data-label');
+  }
+  updateFormula();
+});
+cIn.addEventListener('input', () => { if (tierSel.value === 'custom') { pln.rate = Math.max(1, parseFloat(cIn.value) || 1352); updateFormula(); } });
+bDayIn.addEventListener('input', () => { pln.billingDay = Math.max(1, Math.min(28, parseInt(bDayIn.value) || 1)); updateFormula(); });
+
+$('btn-save-pln').addEventListener('click', () => {
+  pln.tier = tierSel.value;
+  if (pln.tier === 'custom') { pln.rate = Math.max(1, parseFloat(cIn.value) || 1352); pln.label = 'Custom'; }
+  else { const o = tierSel.selectedOptions[0]; pln.rate = parseFloat(o.getAttribute('data-rate')); pln.label = o.getAttribute('data-label'); }
+  pln.billingDay = Math.max(1, Math.min(28, parseInt(bDayIn.value) || 1));
+  try { localStorage.setItem('legaxyy_pln_cfg', JSON.stringify(pln)); } catch {}
+  updatePlnLabels();
+  syncPlnToBackend();
+  fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'setBillingCycleDay', value: pln.billingDay }) }).catch(() => {});
+  closePlnModal();
+});
+
+$('btn-reset-pln').addEventListener('click', () => {
+  pln = { ...DFLT };
+  try { localStorage.removeItem('legaxyy_pln_cfg'); } catch {}
+  updatePlnLabels();
+  syncPlnToBackend();
+  tierSel.value = pln.tier; cgrp.style.display = 'none'; bDayIn.value = pln.billingDay || 1;
+  updateFormula();
+});
+
+// ─── Settings Modal ───────────────────────────────────────────────────────
+const setModal = $('settings-modal'), setMode = $('set-mode'), setRtss = $('set-rtss-toggle'), setStyle = $('set-rtss-style'), setStartup = $('set-startup-toggle'), setDev = $('set-device-type');
+const OSD_DEFAULT = {
+  position: 'default', posX: 10, posY: 10, fontSize: 100,
+  showBg: false, showHwNames: true,
+  showCpu: true, showCpuClock: true, showCpuPower: true,
+  showGpu: true, showGpuHotspot: true, showGpuClock: true, showGpuPower: true, showGpuFan: false,
+  showVram: true, showRam: true, showFps: true, showLow1: true, showLow01: false,
+  showTotalPower: true, showPln: true
+};
+let osdOpts = { ...OSD_DEFAULT };
+
+function renderOsdPreview() {
+  const d = lastTelemetry;
+  const cpuLbl = osdOpts.showHwNames ? (shortName(d?.device?.cpuName) !== '—' ? shortName(d?.device?.cpuName) : 'Ryzen 5 7500F') : 'CPU';
+  const gpuLbl = osdOpts.showHwNames ? (shortName(d?.device?.gpuName) !== '—' ? shortName(d?.device?.gpuName) : 'RX 9070 XT') : 'GPU';
+  const cpuParts = [];
+  if (osdOpts.showCpu) cpuParts.push(`${d?.cpu?.temp != null ? Math.round(d.cpu.temp) : 59}°C ${d?.cpu?.load != null ? Math.round(d.cpu.load) : 20}%`);
+  if (osdOpts.showCpuClock) cpuParts.push(`${d?.cpu?.clock != null ? (d.cpu.clock / 1000).toFixed(2) : '4.22'}GHz`);
+  if (osdOpts.showCpuPower) cpuParts.push(`${d?.cpu?.power != null ? Math.round(d.cpu.power) : Math.round(d?.power?.breakdown?.cpuW || 29)}W`);
+  const cpuSeg = cpuParts.length ? `${cpuLbl} ${cpuParts.join(' ')}` : '';
+
+  const gpuParts = [];
+  if (osdOpts.showGpu) gpuParts.push(`${d?.gpu?.temp != null ? Math.round(d.gpu.temp) : 41}°C ${d?.gpu?.load != null ? Math.round(d.gpu.load) : 23}%`);
+  if (osdOpts.showGpuClock) gpuParts.push(`${d?.gpu?.coreClock != null ? Math.round(d.gpu.coreClock) : 2650}MHz`);
+  if (osdOpts.showGpuPower) gpuParts.push(`${d?.gpu?.power != null ? Math.round(d.gpu.power) : Math.round(d?.power?.breakdown?.gpuW || 185)}W`);
+  if (osdOpts.showGpuFan) gpuParts.push(`${d?.gpu?.fanRpm != null ? Math.round(d.gpu.fanRpm) : 1800}RPM`);
+  const gpuSeg = gpuParts.length ? `${gpuLbl} ${gpuParts.join(' ')}` : '';
+
+  const hsSeg = osdOpts.showGpuHotspot ? `HS ${d?.gpu?.hotSpotTemp != null ? Math.round(d.gpu.hotSpotTemp) : 46}°C` : '';
+  const vramSeg = osdOpts.showVram ? `VRAM ${d?.gpu?.vramUsedGb != null ? num(d.gpu.vramUsedGb, 1) : '13.2'}/${d?.gpu?.vramTotalGb != null ? Math.round(d.gpu.vramTotalGb) : 16}GB${d?.gpu?.memTemp != null ? ' ' + Math.round(d.gpu.memTemp) + '°C' : ''}` : '';
+  const ramSeg = osdOpts.showRam ? `RAM ${d?.mem?.usedGb != null ? num(d.mem.usedGb, 1) : '16.0'}/${d?.mem?.totalGb != null ? Math.round(d.mem.totalGb) : 32}GB` : '';
+  const fpsSeg = osdOpts.showFps ? `FPS ${d?.fps?.current != null ? Math.round(d.fps.current) : 60} (${d?.fps?.frametimeMs != null ? num(d.fps.frametimeMs, 1) : '16.7'}ms)` : '';
+  const l1Seg = osdOpts.showLow1 ? `1% ${d?.fps?.low1pct != null ? Math.round(d.fps.low1pct) : 42}` : '';
+  const l01Seg = osdOpts.showLow01 ? `0.1% ${d?.fps?.low01pct != null ? Math.round(d.fps.low01pct) : 35}` : '';
+  const sysSeg = osdOpts.showTotalPower ? `SYS ${d?.power?.totalW != null ? num(d.power.totalW, 1) : '172.7'}W` : '';
+  const plnSeg = osdOpts.showPln ? `PLN Rp ${rp((d?.power?.monthKwh || 5.08) * pln.rate)} /bln` : '';
+
+  const j = (arr, sep = ' | ') => arr.filter(Boolean).join(sep);
+  const stName = setStyle.value || 'FullAllInOne';
+  let lines = '';
+  if (stName === 'VerticalList') {
+    lines = j([cpuSeg, gpuSeg, j([hsSeg, vramSeg]), ramSeg, j([fpsSeg, l1Seg, l01Seg], ' · '), j([sysSeg, plnSeg], ' · ')], '\n');
+  } else if (stName === 'HorizontalBar') {
+    lines = j([fpsSeg, l1Seg, l01Seg, cpuSeg, gpuSeg, hsSeg, vramSeg, ramSeg, sysSeg, plnSeg]);
+  } else if (stName === 'StackedBlock') {
+    lines = j([j([fpsSeg, l1Seg, l01Seg, gpuSeg, vramSeg]), j([cpuSeg, ramSeg, sysSeg, plnSeg])], '\n');
+  } else if (stName === 'Minimal') {
+    lines = j([fpsSeg, l1Seg, l01Seg, sysSeg, osdOpts.showPln ? `Rp ${rp((d?.power?.monthKwh || 5.08) * pln.rate)}` : ''], ' · ');
+  } else {
+    lines = j([j([cpuSeg, ramSeg]), j([gpuSeg, hsSeg, vramSeg]), j([fpsSeg, l1Seg, l01Seg, sysSeg, plnSeg])], '\n');
+  }
+  const box = $('osd-preview-box'), inner = $('osd-preview-text');
+  box.classList.toggle('has-bg', !!osdOpts.showBg);
+  inner.style.fontSize = Math.round(11 * (osdOpts.fontSize || 100) / 100) + 'px';
+  st(inner, lines || '(Semua item dimatikan)');
+}
+
+function syncOsdUi() {
+  document.querySelectorAll('[data-pos]').forEach(b => b.classList.toggle('active', b.getAttribute('data-pos') === osdOpts.position));
+  $('osd-xy-row').style.display = osdOpts.position === 'custom' ? 'grid' : 'none';
+  $('osd-pos-x').value = osdOpts.posX;
+  $('osd-pos-y').value = osdOpts.posY;
+  $('osd-font-size').value = osdOpts.fontSize;
+  st($('osd-font-lbl'), `${osdOpts.fontSize}%`);
+  document.querySelectorAll('[data-fsize]').forEach(b => b.classList.toggle('active', Number(b.getAttribute('data-fsize')) === osdOpts.fontSize));
+  $('osd-bg-toggle').classList.toggle('active', !!osdOpts.showBg);
+  $('osd-hwname-toggle').classList.toggle('active', !!osdOpts.showHwNames);
+  document.querySelectorAll('[data-osd-key]').forEach(b => {
+    const k = b.getAttribute('data-osd-key');
+    b.classList.toggle('active', !!osdOpts[k]);
+  });
+  renderOsdPreview();
+}
+
+function saveOsdOptions() {
+  syncOsdUi();
+  postSetting('setOsdOptions', osdOpts);
+}
+
+async function loadSettings() {
+  try {
+    const r = await fetch('/api/settings', { cache: 'no-store' });
+    if (!r.ok) return;
+    const s = await r.json();
+    setMode.value = s.mode || 'Streamer';
+    setRtss.classList.toggle('active', !!s.rtssOsdEnabled);
+    setStyle.value = s.rtssStyle || 'FullAllInOne';
+    setStartup.classList.toggle('active', !!s.startupEnabled);
+    setDev.value = s.deviceType || 'Auto';
+    if (s.billingCycleStartDay) pln.billingDay = s.billingCycleStartDay;
+    if (s.osd) osdOpts = { ...OSD_DEFAULT, ...s.osd };
+    syncOsdUi();
+  } catch {}
+}
+
+function openSettingsModal() { loadSettings(); setModal.style.display = 'flex'; }
+const closeSettingsModal = () => { setModal.style.display = 'none'; };
+
+$('btn-top-settings').addEventListener('click', openSettingsModal);
+$('btn-close-settings').addEventListener('click', closeSettingsModal);
+$('btn-close-settings2').addEventListener('click', closeSettingsModal);
+setModal.addEventListener('click', e => { if (e.target === setModal) closeSettingsModal(); });
+
+const postSetting = (action, value) => fetch('/api/settings', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ action, value })
+}).catch(() => {});
+
+setMode.addEventListener('change', () => postSetting('setMode', setMode.value));
+setStyle.addEventListener('change', () => { postSetting('setRtssStyle', setStyle.value); renderOsdPreview(); });
+setDev.addEventListener('change', () => postSetting('setDeviceType', setDev.value));
+setRtss.addEventListener('click', () => { const a = !setRtss.classList.contains('active'); setRtss.classList.toggle('active', a); postSetting('toggleRtssOsd', a); });
+setStartup.addEventListener('click', () => { const a = !setStartup.classList.contains('active'); setStartup.classList.toggle('active', a); postSetting('toggleStartup', a); });
+
+document.querySelectorAll('[data-pos]').forEach(btn => {
+  btn.addEventListener('click', () => { osdOpts.position = btn.getAttribute('data-pos'); saveOsdOptions(); });
+});
+$('osd-pos-x').addEventListener('change', () => { osdOpts.posX = parseInt($('osd-pos-x').value, 10) || 0; saveOsdOptions(); });
+$('osd-pos-y').addEventListener('change', () => { osdOpts.posY = parseInt($('osd-pos-y').value, 10) || 0; saveOsdOptions(); });
+$('osd-font-size').addEventListener('input', () => { osdOpts.fontSize = parseInt($('osd-font-size').value, 10) || 100; saveOsdOptions(); });
+document.querySelectorAll('[data-fsize]').forEach(btn => {
+  btn.addEventListener('click', () => { osdOpts.fontSize = parseInt(btn.getAttribute('data-fsize'), 10) || 100; saveOsdOptions(); });
+});
+$('osd-bg-toggle').addEventListener('click', () => { osdOpts.showBg = !osdOpts.showBg; saveOsdOptions(); });
+$('osd-hwname-toggle').addEventListener('click', () => { osdOpts.showHwNames = !osdOpts.showHwNames; saveOsdOptions(); });
+document.querySelectorAll('[data-osd-key]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const k = btn.getAttribute('data-osd-key');
+    osdOpts[k] = !osdOpts[k];
+    saveOsdOptions();
+  });
+});
+$('btn-reset-osd').addEventListener('click', () => {
+  osdOpts = { ...OSD_DEFAULT };
+  saveOsdOptions();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closePlnModal(); closeSettingsModal(); }
+});
+
+// Initial HTTP snapshot so CPU/GPU/RAM names render immediately even before WS connects.
+(async function primeTelemetry() {
+  try {
+    const r = await fetch('/api/telemetry', { cache: 'no-store' });
+    if (r.ok) applyData(await r.json());
+  } catch {}
+})();
+connect();
+</script>
+</body>
+</html>
