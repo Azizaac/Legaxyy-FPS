@@ -1,0 +1,72 @@
+name: Build & Release Windows Binary
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.3.4)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build LegaxyyFPS.exe (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo registry & build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run unit tests
+        run: cargo test
+
+      - name: Build release binary (~840 KB)
+        run: cargo build --release --target x86_64-pc-windows-msvc
+
+      - name: Prepare release artifacts & SHA-256
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $exe = "target/x86_64-pc-windows-msvc/release/LegaxyyFPS.exe"
+          Copy-Item $exe "dist/LegaxyyFPS.exe" -Force
+          $hash = (Get-FileHash "dist/LegaxyyFPS.exe" -Algorithm SHA256).Hash.ToLower()
+          $kb = [math]::Round((Get-Item "dist/LegaxyyFPS.exe").Length / 1KB, 1)
+          "$hash  LegaxyyFPS.exe" | Set-Content -Path "dist/SHA256SUMS.txt" -Encoding ASCII
+          echo "SHA256=$hash" >> $env:GITHUB_ENV
+          echo "SIZE_KB=$kb" >> $env:GITHUB_ENV
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          echo "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "LegaxyyFPS ${{ env.RELEASE_TAG }} (Rust Native Edition)"
+          generate_release_notes: true
+          make_latest: true
+          body: |
+            ## LegaxyyFPS ${{ env.RELEASE_TAG }} — Native Rust Edition
+
+            - **Single binary**: `LegaxyyFPS.exe` (~${{ env.SIZE_KB }} KB, tanpa `.NET` & tanpa `WebView2`)
+            - **SHA-256**: `${{ env.SHA256 }}`
+
+            Verifikasi di PowerShell:
+            ```powershell
+            certutil -hashfile LegaxyyFPS.exe SHA256
+            ```
+          files: |
+            dist/LegaxyyFPS.exe
+            dist/SHA256SUMS.txt
