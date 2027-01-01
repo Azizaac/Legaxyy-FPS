@@ -1,6 +1,6 @@
 [package]
 name = "legaxyy-fps"
-version = "1.3.3"
+version = "1.3.4"
 edition = "2021"
 description = "Ultra-lightweight Rust rewrite of LegaxyyFPS: hardware/watt telemetry, PLN cost tracker, RTSS FPS/OSD, HTTP/WS dashboard"
 

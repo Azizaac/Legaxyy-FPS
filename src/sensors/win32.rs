@@ -1,8 +1,12 @@
-use crate::models::{round1, round2, MemData};
-use std::ffi::OsString;
+use crate::models::{round1, round2, MemData, RamTopology, RamType, StorageKind};
+use std::ffi::{c_void, OsString};
 use std::mem::{size_of, zeroed};
 use std::os::windows::ffi::OsStringExt;
-use windows_sys::Win32::Foundation::{FreeLibrary, FILETIME, HMODULE};
+use windows_sys::Win32::Foundation::{CloseHandle, FreeLibrary, FILETIME, HMODULE, INVALID_HANDLE_VALUE};
+use windows_sys::Win32::Storage::FileSystem::{
+    CreateFileW, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
+};
+use windows_sys::Win32::System::IO::DeviceIoControl;
 use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
 use windows_sys::Win32::System::Power::{
     CallNtPowerInformation, GetSystemPowerStatus, ProcessorInformation, SYSTEM_POWER_STATUS,
@@ -11,7 +15,7 @@ use windows_sys::Win32::System::Registry::{
     RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY, HKEY_LOCAL_MACHINE, KEY_READ, REG_SZ,
 };
 use windows_sys::Win32::System::SystemInformation::{
-    GetSystemInfo, GlobalMemoryStatusEx, MEMORYSTATUSEX, SYSTEM_INFO,
+    GetSystemFirmwareTable, GetSystemInfo, GlobalMemoryStatusEx, MEMORYSTATUSEX, SYSTEM_INFO,
 };
 use windows_sys::Win32::System::Threading::GetSystemTimes;
 
@@ -98,12 +102,13 @@ type PdhCollectFn = unsafe extern "system" fn(*mut std::ffi::c_void) -> i32;
 type PdhGetFmtFn = unsafe extern "system" fn(*mut std::ffi::c_void, u32, *mut u32, *mut PdhFmtCounterValue) -> i32;
 type PdhCloseFn = unsafe extern "system" fn(*mut std::ffi::c_void) -> i32;
 
-/// Reads real-time boosted CPU clock via Windows PDH `% Processor Performance` * base MHz
-/// (the same APERF/MPERF-backed formula Windows Task Manager uses).
+/// Reads real-time boosted CPU clock (`% Processor Performance` * base MHz) and
+/// total physical disk busy percentage via a single Windows PDH query.
 pub struct Win32CpuClock {
     dll: HMODULE,
     query: *mut std::ffi::c_void,
     counter: *mut std::ffi::c_void,
+    disk_counter: *mut std::ffi::c_void,
     collect: PdhCollectFn,
     get_fmt: PdhGetFmtFn,
     close: PdhCloseFn,
@@ -138,26 +143,57 @@ impl Win32CpuClock {
                 FreeLibrary(dll);
                 return None;
             }
+            let mut disk_counter = std::ptr::null_mut();
+            let disk_path = to_wide("\\PhysicalDisk(_Total)\\% Disk Time");
+            if add(query, disk_path.as_ptr(), 0, &mut disk_counter) != 0 {
+                disk_counter = std::ptr::null_mut();
+            }
             let _ = collect(query);
-            Some(Self { dll, query, counter, collect, get_fmt, close, base_mhz })
+            Some(Self {
+                dll,
+                query,
+                counter,
+                disk_counter,
+                collect,
+                get_fmt,
+                close,
+                base_mhz,
+            })
         }
     }
 
-    pub fn sample_mhz(&self) -> Option<f64> {
+    /// Returns `(cpu_clock_mhz, disk_busy_pct)`.
+    pub fn sample(&self) -> (Option<f64>, Option<f64>) {
         unsafe {
             if (self.collect)(self.query) != 0 {
-                return Some(self.base_mhz);
+                return (Some(self.base_mhz), None);
             }
-            let mut val = PdhFmtCounterValue { c_status: 0, double_val: 0.0 };
             // PDH_FMT_DOUBLE = 0x0000_0200
-            if (self.get_fmt)(self.counter, 0x0000_0200, std::ptr::null_mut(), &mut val) == 0
+            let mut val = PdhFmtCounterValue { c_status: 0, double_val: 0.0 };
+            let mhz = if (self.get_fmt)(self.counter, 0x0000_0200, std::ptr::null_mut(), &mut val) == 0
                 && val.double_val.is_finite()
                 && val.double_val > 5.0
                 && val.double_val < 300.0
             {
-                return Some((self.base_mhz * (val.double_val / 100.0)).round());
-            }
-            Some(self.base_mhz)
+                Some((self.base_mhz * (val.double_val / 100.0)).round())
+            } else {
+                Some(self.base_mhz)
+            };
+
+            let disk_pct = if !self.disk_counter.is_null() {
+                let mut dval = PdhFmtCounterValue { c_status: 0, double_val: 0.0 };
+                if (self.get_fmt)(self.disk_counter, 0x0000_0200, std::ptr::null_mut(), &mut dval) == 0
+                    && dval.double_val.is_finite()
+                {
+                    Some(dval.double_val.clamp(0.0, 100.0))
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+
+            (mhz, disk_pct)
         }
     }
 }
@@ -214,6 +250,7 @@ pub fn read_memory() -> MemData {
             used_gb: Some(round2(used)),
             load: Some(round1(load)),
             clock: None,
+            power: None,
         }
     }
 }
@@ -226,6 +263,269 @@ pub fn detect_is_laptop() -> bool {
         }
         // 128 = No system battery, 255 = Unknown
         ps.BatteryFlag != 128 && ps.BatteryFlag != 255
+    }
+}
+
+pub fn is_on_ac_power() -> bool {
+    unsafe {
+        let mut ps: SYSTEM_POWER_STATUS = zeroed();
+        if GetSystemPowerStatus(&mut ps) == 0 {
+            return true;
+        }
+        // 0 = Offline (battery), 1 = Online (AC), 255 = Unknown
+        ps.ACLineStatus != 0
+    }
+}
+
+/// Reads physical RAM topology (DIMM count, DDR generation, speed MT/s, voltage mV)
+/// directly from Windows SMBIOS Type 17 table via `GetSystemFirmwareTable('RSMB')`.
+pub fn read_ram_topology() -> RamTopology {
+    const RSMB_SIG: u32 = 0x5253_4D42; // 'RSMB'
+    unsafe {
+        let needed = GetSystemFirmwareTable(RSMB_SIG, 0, std::ptr::null_mut(), 0);
+        if needed < 12 || needed > 1_048_576 {
+            return RamTopology::default();
+        }
+        let mut buf = vec![0u8; needed as usize];
+        let got = GetSystemFirmwareTable(RSMB_SIG, 0, buf.as_mut_ptr(), needed);
+        if got < 12 {
+            return RamTopology::default();
+        }
+        parse_smbios_type17(&buf[..got as usize])
+    }
+}
+
+fn parse_smbios_type17(raw: &[u8]) -> RamTopology {
+    if raw.len() < 8 {
+        return RamTopology::default();
+    }
+    let table_len = u32::from_le_bytes([raw[4], raw[5], raw[6], raw[7]]) as usize;
+    let table = &raw[8..raw.len().min(8 + table_len)];
+
+    let mut topo = RamTopology::default();
+    let mut total_mb: f64 = 0.0;
+    let mut i = 0usize;
+
+    while i + 4 <= table.len() {
+        let stype = table[i];
+        let slen = table[i + 1] as usize;
+        if slen < 4 || i + slen > table.len() {
+            break;
+        }
+
+        if stype == 17 && slen >= 0x15 {
+            let s = &table[i..i + slen];
+            let raw_size = u16::from_le_bytes([s[0x0C], s[0x0D]]);
+            let size_mb: f64 = if raw_size == 0 || raw_size == 0xFFFF {
+                0.0
+            } else if raw_size == 0x7FFF && slen >= 0x20 {
+                let ext = u32::from_le_bytes([s[0x1C], s[0x1D], s[0x1E], s[0x1F]]) & 0x7FFF_FFFF;
+                ext as f64
+            } else if (raw_size & 0x8000) != 0 {
+                (raw_size & 0x7FFF) as f64 / 1024.0
+            } else {
+                raw_size as f64
+            };
+
+            if size_mb > 0.0 {
+                topo.dimm_count += 1;
+                total_mb += size_mb;
+
+                let form_factor = s[0x0E];
+                if form_factor == 0x0D {
+                    topo.is_sodimm = true;
+                }
+
+                let mem_type = match s[0x12] {
+                    0x18 => Some(RamType::Ddr3),
+                    0x1A => Some(RamType::Ddr4),
+                    0x1E => Some(RamType::LpDdr4),
+                    0x22 => Some(RamType::Ddr5),
+                    0x23 => Some(RamType::LpDdr5),
+                    _ => None,
+                };
+                if topo.ram_type.is_none() {
+                    topo.ram_type = mem_type;
+                }
+
+                let mut speed = if slen >= 0x22 {
+                    u16::from_le_bytes([s[0x20], s[0x21]]) as u32
+                } else {
+                    0
+                };
+                if speed == 0xFFFF && slen >= 0x58 {
+                    speed = u32::from_le_bytes([s[0x54], s[0x55], s[0x56], s[0x57]]);
+                }
+                if speed == 0 && slen >= 0x17 {
+                    speed = u16::from_le_bytes([s[0x15], s[0x16]]) as u32;
+                }
+                if (400..=16000).contains(&speed) {
+                    topo.speed_mts = Some(topo.speed_mts.map_or(speed, |prev| prev.max(speed)));
+                }
+
+                if slen >= 0x28 {
+                    let mv = u16::from_le_bytes([s[0x26], s[0x27]]) as u32;
+                    if (500..=2000).contains(&mv) {
+                        topo.voltage_mv = Some(topo.voltage_mv.map_or(mv, |prev| prev.max(mv)));
+                    }
+                }
+            }
+        }
+
+        // Advance past unformatted string section terminated by \0\0.
+        let mut next = i + slen;
+        while next + 1 < table.len() {
+            if table[next] == 0 && table[next + 1] == 0 {
+                next += 2;
+                break;
+            }
+            next += 1;
+        }
+        if next <= i + slen {
+            break;
+        }
+        i = next;
+    }
+
+    topo.total_gb = (total_mb / 1024.0).round();
+    topo
+}
+
+/// Classifies physical drives using `IOCTL_STORAGE_QUERY_PROPERTY` (bus type + seek penalty),
+/// falling back to registry disk names if device metadata is inaccessible.
+pub fn read_storage_kinds(fallback_names: &[String]) -> Vec<StorageKind> {
+    const IOCTL_STORAGE_QUERY_PROPERTY: u32 = 0x002D_1400;
+    let mut kinds = Vec::new();
+
+    for idx in 0..16u32 {
+        let dev_path = to_wide(&format!("\\\\.\\PhysicalDrive{idx}"));
+        let h = unsafe {
+            CreateFileW(
+                dev_path.as_ptr(),
+                0, // metadata-only access works without elevation
+                FILE_SHARE_READ | FILE_SHARE_WRITE,
+                std::ptr::null(),
+                OPEN_EXISTING,
+                0,
+                std::ptr::null_mut(),
+            )
+        };
+        if h.is_null() || h == INVALID_HANDLE_VALUE {
+            continue;
+        }
+
+        let bus_type = query_storage_bus_type(h, IOCTL_STORAGE_QUERY_PROPERTY);
+        let seek_penalty = query_storage_seek_penalty(h, IOCTL_STORAGE_QUERY_PROPERTY);
+        unsafe { CloseHandle(h) };
+
+        let kind = match (bus_type, seek_penalty) {
+            (Some(17), _) => StorageKind::NvmeSsd, // BusTypeNvme
+            (Some(7), _) => StorageKind::UsbOrUnknown, // BusTypeUsb
+            (_, Some(true)) => StorageKind::Hdd,
+            (_, Some(false)) => StorageKind::SataSsd,
+            (Some(11) | Some(3), None) => StorageKind::SataSsd,
+            _ => StorageKind::UsbOrUnknown,
+        };
+        kinds.push(kind);
+    }
+
+    if !kinds.is_empty() {
+        return kinds;
+    }
+
+    fallback_names
+        .iter()
+        .map(|sname| {
+            let n = sname.to_ascii_uppercase();
+            if n.contains("NVME") {
+                StorageKind::NvmeSsd
+            } else if n.contains("SSD") || n.contains("M.2") {
+                StorageKind::SataSsd
+            } else if n.contains("HDD") || n.contains("HARD") || n.contains("7200") || n.contains("5400") {
+                StorageKind::Hdd
+            } else {
+                StorageKind::UsbOrUnknown
+            }
+        })
+        .collect()
+}
+
+fn query_storage_bus_type(handle: windows_sys::Win32::Foundation::HANDLE, ioctl: u32) -> Option<u8> {
+    #[repr(C)]
+    struct StoragePropertyQuery {
+        property_id: u32,
+        query_type: u32,
+        additional: [u8; 4],
+    }
+    let query = StoragePropertyQuery {
+        property_id: 0, // StorageDeviceProperty
+        query_type: 0,  // PropertyStandardQuery
+        additional: [0; 4],
+    };
+    let mut out = [0u8; 512];
+    let mut returned: u32 = 0;
+    let ok = unsafe {
+        DeviceIoControl(
+            handle,
+            ioctl,
+            &query as *const _ as *const c_void,
+            size_of::<StoragePropertyQuery>() as u32,
+            out.as_mut_ptr() as *mut c_void,
+            out.len() as u32,
+            &mut returned,
+            std::ptr::null_mut(),
+        )
+    };
+    // STORAGE_DEVICE_DESCRIPTOR.BusType is at byte offset 28.
+    if ok != 0 && returned >= 32 {
+        Some(out[28])
+    } else {
+        None
+    }
+}
+
+fn query_storage_seek_penalty(handle: windows_sys::Win32::Foundation::HANDLE, ioctl: u32) -> Option<bool> {
+    #[repr(C)]
+    struct StoragePropertyQuery {
+        property_id: u32,
+        query_type: u32,
+        additional: [u8; 4],
+    }
+    #[repr(C)]
+    struct SeekPenaltyDesc {
+        version: u32,
+        size: u32,
+        incurs_seek_penalty: u8,
+        _pad: [u8; 3],
+    }
+    let query = StoragePropertyQuery {
+        property_id: 7, // StorageDeviceSeekPenaltyProperty
+        query_type: 0,
+        additional: [0; 4],
+    };
+    let mut out = SeekPenaltyDesc {
+        version: 0,
+        size: 0,
+        incurs_seek_penalty: 0,
+        _pad: [0; 3],
+    };
+    let mut returned: u32 = 0;
+    let ok = unsafe {
+        DeviceIoControl(
+            handle,
+            ioctl,
+            &query as *const _ as *const c_void,
+            size_of::<StoragePropertyQuery>() as u32,
+            &mut out as *mut _ as *mut c_void,
+            size_of::<SeekPenaltyDesc>() as u32,
+            &mut returned,
+            std::ptr::null_mut(),
+        )
+    };
+    if ok != 0 && returned >= 9 {
+        Some(out.incurs_seek_penalty != 0)
+    } else {
+        None
     }
 }
 

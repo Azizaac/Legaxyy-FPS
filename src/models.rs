@@ -1,6 +1,47 @@
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RamType {
+    Unknown,
+    Ddr3,
+    Ddr4,
+    Ddr5,
+    LpDdr4,
+    LpDdr5,
+}
+
+impl RamType {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Ddr3 => "DDR3",
+            Self::Ddr4 => "DDR4",
+            Self::Ddr5 => "DDR5",
+            Self::LpDdr4 => "LPDDR4",
+            Self::LpDdr5 => "LPDDR5",
+            Self::Unknown => "RAM",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct RamTopology {
+    pub dimm_count: u32,
+    pub total_gb: f64,
+    pub speed_mts: Option<u32>,
+    pub voltage_mv: Option<u32>,
+    pub ram_type: Option<RamType>,
+    pub is_sodimm: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StorageKind {
+    NvmeSsd,
+    SataSsd,
+    Hdd,
+    UsbOrUnknown,
+}
+
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DeviceInfo {
@@ -8,7 +49,11 @@ pub struct DeviceInfo {
     pub gpu_name: Option<String>,
     pub ram_label: Option<String>,
     #[serde(skip)]
+    pub ram_topology: RamTopology,
+    #[serde(skip)]
     pub storage_names: Vec<String>,
+    #[serde(skip)]
+    pub storage_kinds: Vec<StorageKind>,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -27,6 +72,8 @@ pub struct MemData {
     pub used_gb: Option<f64>,
     pub total_gb: Option<f64>,
     pub clock: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub power: Option<f64>,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -73,6 +120,7 @@ pub struct PowerBreakdown {
     pub platform_w: f64,
     pub display_w: f64,
     pub other_w: f64,
+    pub psu_loss_w: f64,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]

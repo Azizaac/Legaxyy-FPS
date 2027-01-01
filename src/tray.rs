@@ -18,8 +18,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     LoadIconW, LookupIconIdFromDirectoryEx, PostQuitMessage, RegisterClassW, SetForegroundWindow,
     SetTimer, TrackPopupMenu, TranslateMessage, HICON, IDI_APPLICATION, LR_DEFAULTCOLOR,
     MF_CHECKED, MF_GRAYED, MF_SEPARATOR, MF_STRING, MF_UNCHECKED, MSG, SW_SHOWNORMAL,
-    TPM_BOTTOMALIGN, TPM_LEFTALIGN, WM_APP, WM_COMMAND, WM_DESTROY, WM_LBUTTONDBLCLK,
-    WM_RBUTTONUP, WM_TIMER, WNDCLASSW,
+    TPM_BOTTOMALIGN, TPM_LEFTALIGN, WM_APP, WM_COMMAND, WM_DESTROY, WM_ENDSESSION,
+    WM_LBUTTONDBLCLK, WM_QUERYENDSESSION, WM_RBUTTONUP, WM_TIMER, WNDCLASSW,
 };
 
 const EMBEDDED_ICO: &[u8] = include_bytes!("../assets/AppIcon.ico");
@@ -211,6 +211,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
                         let _ = app.toggle_startup(!cur);
                     }
                     ID_EXIT => {
+                        app.energy.flush();
                         PostQuitMessage(0);
                     }
                     _ => {}
@@ -218,7 +219,26 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
             }
             0
         }
+        WM_QUERYENDSESSION => {
+            if let Some(app) = TRAY_APP.get() {
+                app.energy.flush();
+            }
+            1
+        }
+        WM_ENDSESSION => {
+            if wparam != 0 {
+                if let Some(app) = TRAY_APP.get() {
+                    app.energy.flush();
+                }
+                crate::rtss::clear_osd();
+                PostQuitMessage(0);
+            }
+            0
+        }
         WM_DESTROY => {
+            if let Some(app) = TRAY_APP.get() {
+                app.energy.flush();
+            }
             PostQuitMessage(0);
             0
         }

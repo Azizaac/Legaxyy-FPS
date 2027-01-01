@@ -1242,7 +1242,7 @@
         <span class="sep">/</span>
         <span>127.0.0.1</span>
         <span class="sep">/</span>
-        <span>v1.3.3 RUST</span>
+        <span>v1.3.4 RUST</span>
       </div>
     </div>
 
@@ -1491,6 +1491,7 @@
             <div class="lx-brow"><span>Platform</span><span class="lx-bar lx-bar--cool"><i id="b-platform"></i></span><b id="bd-platform">— W</b></div>
             <div class="lx-brow" id="row-display" style="display:none"><span>Display</span><span class="lx-bar lx-bar--cool"><i id="b-display"></i></span><b id="bd-display">— W</b></div>
             <div class="lx-brow"><span>Lainnya</span><span class="lx-bar lx-bar--cool"><i id="b-other"></i></span><b id="bd-other">— W</b></div>
+            <div class="lx-brow" id="row-psu-loss" style="display:none"><span>Rugi PSU</span><span class="lx-bar lx-bar--cool"><i id="b-psu-loss"></i></span><b id="bd-psu-loss">— W</b></div>
           </div>
 
           <div class="lx-brow lx-brow--total">
@@ -1945,6 +1946,12 @@ function applyData(d) {
       setBd('b-display', 'bd-display', bd.displayW);
     } else {
       $('row-display').style.display = 'none';
+    }
+    if ((bd.psuLossW || 0) > 0) {
+      $('row-psu-loss').style.display = 'grid';
+      setBd('b-psu-loss', 'bd-psu-loss', bd.psuLossW);
+    } else {
+      $('row-psu-loss').style.display = 'none';
     }
   }
 

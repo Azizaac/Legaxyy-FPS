@@ -16,6 +16,8 @@ pub struct HardwareSnapshot {
     pub cpu: CpuData,
     pub gpu: GpuData,
     pub mem: MemData,
+    pub disk_busy_pct: Option<f64>,
+    pub on_ac_power: bool,
     pub psu_power_w: Option<f64>,
     pub gpu_backend: &'static str,
     pub hwinfo_active: bool,
@@ -48,6 +50,8 @@ impl HardwareMonitor {
         let cpu_name = win32::read_cpu_name();
         let mut pawnio_cpu = pawnio::PawnIoCpu::try_init(cpu_name.as_deref());
         let storage_names = win32::read_storage_names();
+        let storage_kinds = win32::read_storage_kinds(&storage_names);
+        let ram_topology = win32::read_ram_topology();
         let fallback_gpu = win32::read_fallback_gpu_name();
 
         let gpu_name = match &backend {
@@ -62,15 +66,24 @@ impl HardwareMonitor {
         };
 
         let initial_mem = win32::read_memory();
-        let ram_label = initial_mem
-            .total_gb
-            .map(|gb| format!("{} GB RAM", gb.round() as u32));
+        let ram_gb = if ram_topology.total_gb > 0.0 {
+            Some(ram_topology.total_gb.round() as u32)
+        } else {
+            initial_mem.total_gb.map(|gb| gb.round() as u32)
+        };
+        let ram_label = ram_gb.map(|gb| match (ram_topology.ram_type, ram_topology.speed_mts) {
+            (Some(rt), Some(sp)) => format!("{gb} GB {}-{sp}", rt.as_str()),
+            (Some(rt), None) => format!("{gb} GB {}", rt.as_str()),
+            _ => format!("{gb} GB RAM"),
+        });
 
         let base_device = DeviceInfo {
             cpu_name,
             gpu_name,
             ram_label,
+            ram_topology,
             storage_names,
+            storage_kinds,
         };
 
         // Prime initial snapshot
@@ -161,16 +174,22 @@ fn sample_once(
         None => (None, None),
     };
 
+    let (pdh_clock, disk_busy_pct) = match cpu_clock {
+        Some(c) => c.sample(),
+        None => (None, None),
+    };
+
     let mut cpu = CpuData {
         temp: pawn_temp,
         load: cpu_load.sample(),
-        clock: cpu_clock
-            .and_then(|c| c.sample_mhz())
-            .or_else(win32::read_cpu_clock_mhz),
+        clock: pdh_clock.or_else(win32::read_cpu_clock_mhz),
         power: pawn_power,
     };
 
     let mut mem = win32::read_memory();
+    if let Some(speed) = device.ram_topology.speed_mts {
+        mem.clock = Some(speed as f64);
+    }
 
     let mut gpu = match backend {
         GpuBackend::Adlx(a) => a.sample(),
@@ -194,6 +213,9 @@ fn sample_once(
         }
         if hw.ram_clock.is_some() {
             mem.clock = hw.ram_clock;
+        }
+        if hw.ram_power.is_some() {
+            mem.power = hw.ram_power;
         }
         // Enrich GPU with HWiNFO fields (e.g. VRAM junction temp or fallback GPU metrics)
         if gpu.temp.is_none() {
@@ -228,6 +250,8 @@ fn sample_once(
         cpu,
         gpu,
         mem,
+        disk_busy_pct,
+        on_ac_power: win32::is_on_ac_power(),
         psu_power_w,
         gpu_backend: backend_name,
         hwinfo_active,

@@ -30,6 +30,7 @@ pub struct HwinfoSnapshot {
     pub gpu_mem_clock: Option<f64>,
     pub gpu_fan_rpm: Option<f64>,
     pub ram_clock: Option<f64>,
+    pub ram_power: Option<f64>,
 }
 
 #[repr(C, packed)]
@@ -89,6 +90,9 @@ unsafe fn parse_hwinfo_view(base: *const u8) -> Option<HwinfoSnapshot> {
     }
 
     let mut snap = HwinfoSnapshot::default();
+    let mut dimm_power_sum = 0.0_f64;
+    let mut dimm_power_count = 0u32;
+    let mut dram_power_fallback: Option<f64> = None;
     let reading_count = (hdr.reading_count as usize).min(4096);
     let reading_size = hdr.reading_size as usize;
     let reading_base = base.add(hdr.reading_offset as usize);
@@ -114,6 +118,7 @@ unsafe fn parse_hwinfo_view(base: *const u8) -> Option<HwinfoSnapshot> {
             || sname.contains("nvidia")
             || sname.contains("arc");
         let is_psu_sensor = sname.contains("psu") || sname.contains("power supply");
+        let is_dimm_sensor = sname.contains("dimm") || sname.contains("spd") || sname.contains("pmic");
 
         match r_type {
             READING_TEMP if val > 0.0 && val < 150.0 => {
@@ -148,6 +153,19 @@ unsafe fn parse_hwinfo_view(base: *const u8) -> Option<HwinfoSnapshot> {
                         || label.contains("total graphics power"))
                 {
                     snap.gpu_power.get_or_insert(round1(val));
+                } else if is_dimm_sensor
+                    && (label.contains("total power") || label.contains("dimm") && label.contains("power"))
+                    && val > 0.1
+                    && val < 40.0
+                {
+                    dimm_power_sum += val;
+                    dimm_power_count += 1;
+                } else if (label.contains("dram power") || label.contains("memory power"))
+                    && !is_gpu_sensor
+                    && val > 0.2
+                    && val < 80.0
+                {
+                    dram_power_fallback.get_or_insert(val);
                 }
             }
             READING_USAGE if is_gpu_sensor && label.contains("gpu core load") => {
@@ -167,6 +185,12 @@ unsafe fn parse_hwinfo_view(base: *const u8) -> Option<HwinfoSnapshot> {
             }
             _ => {}
         }
+    }
+
+    if dimm_power_count > 0 && (0.2..=80.0).contains(&dimm_power_sum) {
+        snap.ram_power = Some(round1(dimm_power_sum));
+    } else if let Some(dp) = dram_power_fallback {
+        snap.ram_power = Some(round1(dp));
     }
 
     Some(snap)

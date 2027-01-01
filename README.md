@@ -4,14 +4,14 @@
 
 **Overlay FPS, Suhu, Watt Riil & Tracker Biaya Listrik PLN — Native Rust untuk Windows**
 
-*Single binary ~840 KB · ~7.8 MB RAM · Zero `.NET` · Zero `WebView2`/Chromium · 100% Lokal & Gratis*
+*Single binary ~875 KB · ~7.8 MB RAM · Zero `.NET` · Zero `WebView2`/Chromium · 100% Lokal & Gratis*
 
 [![Release](https://img.shields.io/github/v/release/Azizaac/Legaxyy-FPS?style=flat-square&color=2d81ff&label=Release)](https://github.com/Azizaac/Legaxyy-FPS/releases/latest)
 [![Rust](https://img.shields.io/badge/Rust-Native%20Win32-e8845a?style=flat-square&logo=rust&logoColor=white)](Cargo.toml)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-2fd39c?style=flat-square)](https://github.com/Azizaac/Legaxyy-FPS/releases/latest)
 [![Website](https://img.shields.io/badge/Website-fps.legaxyy.my.id-0d0f13?style=flat-square)](https://fps.legaxyy.my.id)
 
-[**Download v1.3.3 (.exe)**](https://github.com/Azizaac/Legaxyy-FPS/releases/latest) · [**Website**](https://fps.legaxyy.my.id) · [**Changelog & Releases**](https://github.com/Azizaac/Legaxyy-FPS/releases) · [**Versi C# Lama (`legacy-csharp`)**](https://github.com/Azizaac/Legaxyy-FPS/tree/legacy-csharp)
+[**Download v1.3.4 (.exe)**](https://github.com/Azizaac/Legaxyy-FPS/releases/latest) · [**Website**](https://fps.legaxyy.my.id) · [**Changelog & Releases**](https://github.com/Azizaac/Legaxyy-FPS/releases) · [**Versi C# Lama (`legacy-csharp`)**](https://github.com/Azizaac/Legaxyy-FPS/tree/legacy-csharp)
 
 </div>
 
@@ -19,11 +19,11 @@
 
 ## Kenapa Versi Rust?
 
-**LegaxyyFPS v1.3.3** adalah rewrite penuh ke **Rust native Windows** tanpa `.NET runtime` dan tanpa `WebView2`/Chromium. Semua aset (`dashboard.html`, ikon tray, `hardware_power.json`, dan modul PawnIO) sudah tertanam langsung di dalam **satu file `.exe`**.
+**LegaxyyFPS v1.3.4** adalah rewrite penuh ke **Rust native Windows** tanpa `.NET runtime` dan tanpa `WebView2`/Chromium. Semua aset (`dashboard.html`, ikon tray, `hardware_power.json`, dan modul PawnIO) sudah tertanam langsung di dalam **satu file `.exe`**.
 
-| Aspek | Versi C# Lama (`legacy-csharp`) | LegaxyyFPS Rust (`v1.3.3`) |
+| Aspek | Versi C# Lama (`legacy-csharp`) | LegaxyyFPS Rust (`v1.3.4`) |
 | :--- | :--- | :--- |
-| **Ukuran Binary / Installer** | ~89.4 MB (bundle `.NET`) | **~840 KB** single `.exe` |
+| **Ukuran Binary / Installer** | ~89.4 MB (bundle `.NET`) | **~875 KB** single `.exe` |
 | **Penggunaan RAM** | Ratusan MB (`.NET` + WebView2) | **~7.8 MB Private** (~21 MB Working Set) |
 | **Runtime Tambahan** | `.NET` + `WebView2` | **Tidak perlu** (Zero dependency) |
 | **Sensor CPU Native** | Butuh HWiNFO64 / wrapper | **PawnIO Kernel** (AMD & Intel) + auto-detect HWiNFO64 |

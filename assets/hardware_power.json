@@ -13,11 +13,13 @@
     "ssdSataW": 2.5,
     "hddW": 7,
     "storageUnknownW": 4,
-    "platformDesktopW": 25,
-    "platformLaptopW": 6,
-    "otherDesktopW": 10,
-    "otherLaptopW": 2.5,
-    "displayLaptopW": 5
+    "platformDesktopW": 18,
+    "platformLaptopW": 4.5,
+    "otherDesktopW": 7,
+    "otherLaptopW": 2,
+    "displayLaptopW": 5,
+    "psuEfficiencyDesktop": 0.88,
+    "psuEfficiencyLaptop": 0.87
   },
   "cpus": [
     { "match": "Ultra 9 285K", "tdp": 125, "maxW": 220 },

@@ -148,7 +148,8 @@ fn main() {
         tray::run_tray_loop(Arc::clone(&app));
     }
 
-    // Clean shutdown: stop servers, clear RTSS OSD, save final energy_log.json
+    // Clean shutdown: flush final energy_log.json, stop servers, clear RTSS OSD.
+    app.energy.flush();
     servers.stop();
     rtss::clear_osd();
 }
